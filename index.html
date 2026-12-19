@@ -31,6 +31,7 @@ h1,h2,h3{line-height:1.1;margin:0}
 .band{background:var(--blue);color:#fff}
 .band{padding-top:env(safe-area-inset-top)}
 main{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}
+#kkOnline{display:inline-flex;align-items:center;background:#d1242f;color:#fff;border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px;text-decoration:none;margin-left:10px}
 #kkLock{border:1px solid #ffffff55;background:none;color:#fff;border-radius:10px;padding:6px 12px;min-height:40px;font:inherit;font-size:14px;margin-left:10px}
 .bar{max-width:1240px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
 .bar h1{font-size:clamp(24px,4vw,38px);font-weight:700}
@@ -153,7 +154,7 @@ td.m{font-family:Caveat,cursive;color:var(--red);font-size:26px;font-weight:700;
 </head>
 <body>
 <header class="band">
-  <div class="bar"><div><h1>Қызыл <span>қалам</span></h1><div class="small" style="opacity:.85">Проверка тетрадей, СОР и СОЧ</div></div><div><span id="sync">Данные зашифрованы на этом устройстве</span><button id="kkLock" onclick="window.kkLock()">Заблокировать</button></div></div>
+  <div class="bar"><div><h1>Қызыл <span>қалам</span></h1><div class="small" style="opacity:.85">Проверка тетрадей, СОР и СОЧ</div></div><div><span id="sync">Данные зашифрованы на этом устройстве</span><a id="kkOnline" href="https://claude.ai/artifact/MurPxuPZ3imJzAWUPeRt1n" target="_blank" rel="noopener">ИИ-проверка онлайн</a><button id="kkLock" onclick="window.kkLock()">Заблокировать</button></div></div>
   <nav id="nav">
     <button data-t="check">Проверка</button>
     <button data-t="works">Работы</button>
@@ -302,7 +303,7 @@ function renderSheet(){
    <div class="nav2"><button class="btn" data-a="prev" ${i<=0?'disabled':''}>← Предыдущий</button><button class="btn" data-a="clear">Очистить баллы</button><button class="btn" data-a="go-fb">Обратная связь</button><button class="btn pri" data-a="next" ${i>=st.length-1?'disabled':''}>Следующий →</button></div>`;
 }
 function aiBlock(w,r,ph){
-  if(!sample)return `<div class="ai"><h3>Проверка по фото</h3><p class="small muted">Проверка по фото и распознавание почерка работают в онлайн-версии в Claude. Перенесите данные через «Классы → Резервная копия».</p></div>`;
+  if(!sample)return `<div class="ai"><h3>Проверка по фото</h3><p class="small muted">Проверка по фото и распознавание почерка работают в онлайн-версии — кнопка «ИИ-проверка онлайн» вверху. Данные переносятся через «Классы → Резервная копия».</p></div>`;
   return `<div class="ai"><h3>Проверка по фото — распознавание почерка</h3>
    <p class="small muted">Сфотографируйте страницы работы (можно несколько). Проверка идёт в два прохода на самой сильной доступной модели: 1) дословная расшифровка почерка — русский, казахский, английский, формулы; 2) ИИ сам решает каждое задание, сверяет с ответом ученика по фото и по дескрипторам и отмечает места, где не уверен. Баллы — подсказка: вы подтверждаете.</p>
    <label class="f" style="max-width:320px;margin-bottom:10px">Строгость проверки<select id="strict">${Object.entries(STRICT).map(([k,v])=>`<option value="${k}" ${(w.strict||'std')===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
