@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Қызыл қалам — проверка тетрадей, СОР и СОЧ</title>
+<meta name="claude:search" content="Қызыл қалам («красная ручка») — рабочее место учителя для проверки тетрадей, СОР и СОЧ: классы и списки учеников, работы с заданиями, дескрипторами и баллами, загрузка файла с ключом ответов (фото, PDF, Word), листы обратной связи для учеников и родителей с выгрузкой в Word, анализ СОР и СОЧ по классу с уровнями, затруднениями и коррекционной работой, выставление баллов и оценок, проверка фото работы с распознаванием рукописного почерка. Считает проценты, оценки, уровни учебных достижений, анализ СОР/СОЧ и итоговую четвертную оценку. Похоже на электронный журнал и бланк оценивания на тетрадной бумаге с красной ручкой.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3d99">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Қызыл қалам">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="lock.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7fb,#0e1322);--paper:light-dark(#fff,#161d33);--ink:light-dark(#151a2d,#e9ecf6);--mute:light-dark(#5a6078,#9ba3be);
+--line:light-dark(#dde2ee,#2a3352);--grid:light-dark(#e3e9f7,#1a2240);--blue:#1f3d99;--blue2:light-dark(#1f3d99,#8fa8ff);
+--red:light-dark(#d1242f,#ff6b6b);--okbg:light-dark(#e2f4ea,#16352a);--redbg:light-dark(#fdecec,#3a1820);--soft:light-dark(#eef2fc,#1d2645);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+h1,h2,h3{line-height:1.1;margin:0}
+.band{background:var(--blue);color:#fff}
+.band{padding-top:env(safe-area-inset-top)}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}
+#kkLock{border:1px solid #ffffff55;background:none;color:#fff;border-radius:10px;padding:6px 12px;min-height:40px;font:inherit;font-size:14px;margin-left:10px}
+.bar{max-width:1240px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+.bar h1{font-size:clamp(24px,4vw,38px);font-weight:700}
+.bar h1 span{font-family:Caveat,cursive;color:#ffb4b4;font-size:1.15em;font-weight:700}
+#sync{font-size:13px;opacity:.85}
+nav{max-width:1240px;margin:auto;padding:14px 16px 0;display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:#dfe6ff;padding:12px 16px;border-radius:12px 12px 0 0;min-height:44px;font-weight:500}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 11px;min-height:44px;font-size:16px;width:100%}
+textarea{resize:vertical;min-height:80px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f>*{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.tools>label{flex:1 1 260px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--blue2)}
+.chip.sor{background:var(--redbg);color:var(--red)}
+.chip.soch{background:var(--red);color:#fff}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.ruled{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+/* check */
+.desk{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.desk{grid-template-columns:minmax(0,1fr)}.roster{max-height:280px}}
+.roster{padding:8px;max-height:calc(100vh - 140px);overflow:auto;position:sticky;top:12px}
+.roster button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;padding:8px 10px;border-radius:10px;min-height:44px;text-align:start}
+.roster button[aria-current=true]{background:var(--soft)}
+.roster .nm{flex:1}
+.roster .sc{font-size:13px;color:var(--mute)}
+.mk{font-family:Caveat,cursive;font-weight:700;color:var(--red);font-size:26px;line-height:1;width:24px;text-align:center}
+.mk.no{color:var(--line)}
+.sheet{padding:20px clamp(14px,3vw,32px) 24px;position:relative}
+.sheet .hd{display:flex;gap:16px;justify-content:space-between;align-items:start;flex-wrap:wrap}
+.sheet h2{font-size:clamp(24px,3.4vw,34px)}
+.big{font-family:Caveat,cursive;color:var(--red);text-align:center;line-height:.9}
+.big b{font-size:84px;display:block}
+.big span{font-size:24px}
+.task{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px dashed var(--line)}
+.tn{font-weight:700;color:var(--blue2);font-size:20px}
+.tt{font-weight:500}
+.td{font-size:14px;color:var(--mute)}
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pts button{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;font-weight:700}
+.pts button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.pts button.sug{border-color:var(--red);border-style:dashed}
+.why{font-size:14px;margin-top:6px;color:var(--red);font-family:Caveat,cursive;font-size:21px;line-height:1.15}
+.ai{margin-top:18px;padding:16px;border-radius:14px;background:var(--soft)}
+.ai h3{font-size:18px;margin-bottom:4px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{height:84px;border-radius:8px;border:1px solid var(--line);display:block}
+.thumbs button{position:absolute;inset:auto 4px 4px auto;min-height:30px;padding:2px 8px;font-size:12px;border-radius:8px;border:0;background:#000a;color:#fff}
+.trans{margin-top:12px}
+.trans textarea{min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.note{padding:10px 12px;border-radius:10px;background:var(--redbg);color:var(--red);font-size:14px;margin-top:10px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+/* stats */
+.stats{margin-top:28px}
+.stats h2{font-size:26px;margin-bottom:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi div{padding:14px 16px}
+.kpi b{display:block;font-size:34px;font-weight:700;line-height:1.1}
+.kpi b.r{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cols>section{padding:16px}
+.cols h3{font-size:17px;margin-bottom:10px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.hb i{display:block;height:14px;border-radius:7px;background:var(--blue2)}
+.hb i.r{background:var(--red)}
+.hb s{display:block;background:var(--soft);border-radius:7px;text-decoration:none}
+/* lists */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{padding:14px 16px;display:grid;gap:6px}
+.card h3{font-size:18px}
+.card .row{margin-top:4px}
+.ed{padding:18px;margin-bottom:22px}
+.ed h2{font-size:24px;margin-bottom:12px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.trow{display:grid;grid-template-columns:30px minmax(0,2fr) minmax(0,2fr) 80px 44px;gap:8px;align-items:center;margin:6px 0}
+@media(max-width:700px){.trow{grid-template-columns:30px minmax(0,1fr) 72px 44px}.trow .dsc{grid-column:2/4;grid-row:2}}
+.trow b{color:var(--blue2);text-align:center}
+.x{min-width:44px;min-height:44px;border:0;background:transparent;font-size:22px;color:var(--mute)}
+.empty{padding:clamp(22px,5vw,48px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.empty{grid-template-columns:minmax(0,1fr)}}
+.empty h2{font-size:clamp(28px,4vw,44px);margin-bottom:12px}
+.empty ol{padding-left:20px}
+.demo{font-family:Caveat,cursive;font-size:22px;color:var(--ink);padding:18px 22px;transform:rotate(-1.5deg)}
+.demo .rm{color:var(--red);font-size:30px}
+table{border-collapse:collapse;width:100%;background:var(--paper)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start;white-space:normal}
+th{font-size:13px;color:var(--mute);font-weight:500;vertical-align:bottom}
+td.m{font-family:Caveat,cursive;color:var(--red);font-size:26px;font-weight:700;line-height:1}
+.tw{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.banner{padding:12px 16px;border-radius:12px;background:var(--redbg);color:var(--red);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.foot{margin-top:14px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 8px;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute);font:13px Rubik,sans-serif}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:no-preference){.pts button,.roster button{transition:background .12s}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.hide{display:none!important}
+.heat td.l0{background:var(--redbg);color:var(--red)}.heat td.l1{background:var(--soft)}.heat td.l2{background:var(--okbg);color:var(--ok)}
+.stk{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft)}.stk i{display:block;height:100%}
+.stk .h{background:var(--ok)}.stk .m{background:var(--blue2)}.stk .l{background:var(--red)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.lg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wsec{padding:18px;margin-top:16px}.wsec h3{font-size:20px;margin-bottom:8px}
+.names{font-size:14px;margin:4px 0}.names b{font-weight:500}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="bar"><div><h1>Қызыл <span>қалам</span></h1><div class="small" style="opacity:.85">Проверка тетрадей, СОР и СОЧ</div></div><div><span id="sync">Данные зашифрованы на этом устройстве</span><button id="kkLock" onclick="window.kkLock()">Заблокировать</button></div></div>
+  <nav id="nav">
+    <button data-t="check">Проверка</button>
+    <button data-t="works">Работы</button>
+    <button data-t="keys">Ключи ответов</button>
+    <button data-t="fb">Обратная связь</button>
+    <button data-t="an">Анализ</button>
+    <button data-t="classes">Классы</button>
+    <button data-t="sum">Итоги четверти</button>
+  </nav>
+</header>
+<main id="app"><p class="muted">Загрузка…</p></main>
+
+<script>
+{
+const C=window.claude;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const TYPES={nb:'Тетрадь',sor:'СОР',soch:'СОЧ'};
+const NB_TPL=[['Выполнение классной и домашней работы','Все задания выполнены полностью',2],['Правильность выполнения','Нет ошибок / 1–2 ошибки — 1 балл',2],['Оформление и аккуратность','Соблюдён единый орфографический режим, поля, дата',1],['Работа над ошибками','Выполнена работа над ошибками',1]];
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${d}.${m}.${y}`};
+
+let S={classes:{},works:{}};
+let ui={tab:'check',work:null,stu:null,cls:null,edit:null,sumCls:null,sumQ:'1',sumSubj:''};
+let mode='local',db=null,base='',migrate=false,pendingRender=false;
+const photos={}; // workId:stuId -> [{blob,url}] (only in memory)
+let aiBusy=false,aiErr='',aiStep='';
+
+/* ---------- storage ---------- */
+const LS='proverka-v1';
+
+const saveLocal=()=>window.kkSave(S);
+const setSync=t=>{$('#sync').textContent=t};
+const timers={},busy={},again={},dirty={};
+function put(kind,o){S[kind][o.id]=o;if(mode==='db')queue(kind,o.id);else saveLocal()}
+function del(kind,id){delete S[kind][id];if(mode==='db')queue(kind,id);else saveLocal()}
+function queue(kind,id){const k=kind+'/'+id;dirty[k]=1;clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(kind,id),500)}
+async function flush(kind,id){
+  const k=kind+'/'+id;if(busy[k]){again[k]=1;return}
+  busy[k]=1;setSync('Сохранение…');
+  try{const o=S[kind][id],ref=db.doc(base+kind+'/'+id);if(o)await ref.set(JSON.parse(JSON.stringify(o)));else await ref.delete();setSync('Сохранено в облаке')}
+  catch(e){setSync(e?.code==='quota_exceeded'?'Хранилище заполнено — удалите старые работы':'Не удалось сохранить — проверьте связь')}
+  busy[k]=0;if(again[k]){again[k]=0;flush(kind,id)}else delete dirty[k];
+}
+async function initDb(){
+  if(!C?.use)return;
+  const [d,u]=await Promise.all([C.use('db'),C.use('user')]);
+  if(!d||!u)return;
+  let id=null;try{id=await u.id()}catch(e){}
+  if(!id)return;
+  db=d;base=`data/users/${id}/lists/`;setSync('Подключение к облаку…');
+  const got={},remote={};
+  const tm=setTimeout(()=>{if(mode!=='db')setSync('Облако не отвечает — данные в этом браузере')},10000);
+  for(const k of['classes','works']){
+    db.collection(base+k).onSnapshot(snap=>{
+      if(snap.metadata.fromCache&&mode!=='db')return;
+      const m={};for(const x of snap.docs)m[x.id]=structuredClone(x.data());
+      if(mode!=='db'){remote[k]=m;got[k]=1;if(got.classes&&got.works){clearTimeout(tm);goDb(remote)}return}
+      for(const key in dirty){const[kk,ii]=key.split('/');if(kk===k){if(S[k][ii])m[ii]=S[k][ii];else delete m[ii]}}
+      S[k]=m;schedRender();
+    },()=>{clearTimeout(tm);if(mode!=='db')setSync('Облако недоступно — данные в этом браузере')});
+  }
+}
+function goDb(remote){
+  const localHas=Object.keys(S.classes).length+Object.keys(S.works).length>0;
+  const remoteHas=Object.keys(remote.classes).length+Object.keys(remote.works).length>0;
+  migrate=localHas&&!remoteHas;
+  if(!migrate)S={classes:remote.classes,works:remote.works};
+  mode='db';setSync('Сохраняется в облаке — видно только вам');render();
+}
+function doMigrate(){for(const k of['classes','works'])for(const id in S[k])queue(k,id);migrate=false;render()}
+function schedRender(){const a=document.activeElement;if(a&&app.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=true;return}render()}
+app.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{const a=document.activeElement;if(!(a&&app.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))){pendingRender=false;render()}},50)});
+
+/* ---------- AI ---------- */
+let sample=null,imgOK=false;
+C?.use?.('sample').then(async s=>{if(!s)return;sample=s;try{imgOK=!!(await s.limits()).images}catch(e){}if(ui.tab==='check')renderSheet()}).catch(()=>{});
+
+/* ---------- calc ---------- */
+const clsName=id=>S.classes[id]?.name||'без класса';
+const studentsOf=w=>S.classes[w?.classId]?.students||[];
+const maxOf=w=>w.tasks.reduce((a,t)=>a+(+t.max||0),0);
+const totalOf=(w,r)=>w.tasks.reduce((a,t)=>a+(+r?.s?.[t.id]||0),0);
+const isChecked=(w,r)=>!!r&&!r.abs&&w.tasks.some(t=>r.s?.[t.id]!=null);
+const pctOf=(w,r)=>{const m=maxOf(w);return m?totalOf(w,r)/m*100:0};
+const markOf=p=>p>=85?5:p>=65?4:p>=40?3:2;
+const r0=n=>Math.round(n);
+const sortedWorks=()=>Object.values(S.works).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+const resOf=(w,sid)=>w.res?.[sid];
+function setRes(w,sid,f){w.res=w.res||{};const r=w.res[sid]||{s:{}};f(r);r.t=Date.now();w.res[sid]=r;put('works',w)}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===ui.tab));
+  const ban=migrate?`<div class="banner"><span>В этом браузере есть сохранённые данные, а в облаке пока пусто.</span><button class="btn red" data-a="migrate">Перенести в облако</button></div>`:'';
+  if(ui.tab==='check')app.innerHTML=ban+viewCheck();
+  else if(ui.tab==='works')app.innerHTML=ban+viewWorks();
+  else if(ui.tab==='classes')app.innerHTML=ban+viewClasses();
+  else if(ui.tab==='keys')app.innerHTML=ban+viewKeys();
+  else if(ui.tab==='fb')app.innerHTML=ban+viewFb();
+  else if(ui.tab==='an')app.innerHTML=ban+viewAn();
+  else app.innerHTML=ban+viewSum();
+  if(ui.tab==='check')renderSheet();
+}
+function emptyState(){
+  return `<div class="paper empty ruled"><div><h2>Начните с класса и работы</h2>
+  <ol><li>Во вкладке <b>Классы</b> вставьте список учеников.</li><li>Во вкладке <b>Работы</b> создайте СОР, СОЧ или проверку тетрадей: задания, дескрипторы, баллы, ключ ответов.</li><li>Здесь выставляйте баллы кнопками или загрузите фото работы — ИИ расшифрует почерк и предложит баллы.</li></ol>
+  <div class="row"><button class="btn pri" data-a="go-classes">Добавить класс</button><button class="btn" data-a="demo">Заполнить примером</button></div></div>
+  <div class="paper demo"><div>Задание 1 — 2/2 ✓</div><div>Задание 2 — 1/3</div><div>Задание 3 — 4/4 ✓</div><div class="rm">12/15 · 80% → 4</div><div>Молодец! Повтори сравнение дробей.</div></div></div>`;
+}
+function workOptions(sel){
+  const byC={};for(const w of sortedWorks())(byC[w.classId]=byC[w.classId]||[]).push(w);
+  return Object.keys(byC).map(c=>`<optgroup label="${esc(clsName(c))}">${byC[c].map(w=>`<option value="${esc(w.id)}" ${w.id===sel?'selected':''}>${esc(TYPES[w.type])} · ${esc(w.title)} ${w.date?'· '+fmtDate(w.date):''}</option>`).join('')}</optgroup>`).join('');
+}
+function viewCheck(){
+  const ws=sortedWorks();
+  if(!ws.length)return emptyState();
+  if(!S.works[ui.work])ui.work=ws[0].id;
+  const w=S.works[ui.work],st=studentsOf(w);
+  if(!st.find(s=>s.id===ui.stu))ui.stu=st[0]?.id||null;
+  return `<div class="tools"><label class="f">Работа<select id="selWork">${workOptions(ui.work)}</select></label>
+   <button class="btn" data-a="edit-work" data-id="${esc(w.id)}">Изменить работу</button><button class="btn" data-a="go-keys">Ключ ответов${w.tasks.some(t=>t.ans)||w.key?' ✓':''}</button><button class="btn pri" data-a="new-work">Новая работа</button></div>
+   ${st.length?`<div class="desk"><div class="paper roster" id="roster">${rosterHTML(w)}</div><div class="paper sheet ruled" id="sheet"></div></div>
+   <div class="stats" id="stats">${statsHTML(w)}</div>`:`<div class="paper ed"><p>В классе «${esc(clsName(w.classId))}» нет учеников.</p><button class="btn pri" data-a="go-classes">Добавить учеников</button></div>`}`;
+}
+function rosterHTML(w){
+  return studentsOf(w).map((s,i)=>{const r=resOf(w,s.id),ok=isChecked(w,r);
+    return `<button data-a="stu" data-id="${esc(s.id)}" aria-current="${s.id===ui.stu}"><span class="muted small">${i+1}</span><span class="nm">${esc(s.name)}</span><span class="sc">${r?.abs?'отс.':ok?totalOf(w,r)+'/'+maxOf(w):''}</span><span class="mk ${ok||r?.abs?'':'no'}">${r?.abs?'н':ok?markOf(pctOf(w,r)):'·'}</span></button>`}).join('');
+}
+function renderSheet(){
+  const el=$('#sheet');if(!el)return;
+  const w=S.works[ui.work],st=studentsOf(w),i=st.findIndex(s=>s.id===ui.stu),s=st[i];if(!s){el.innerHTML='';return}
+  const r=resOf(w,s.id)||{s:{}},ok=isChecked(w,r),p=pctOf(w,r),mx=maxOf(w);
+  const key=w.id+':'+s.id,ph=photos[key]||[];
+  el.innerHTML=`<div class="hd"><div><span class="chip ${w.type}">${esc(TYPES[w.type])}</span> <span class="muted small">${esc(w.subject||'')} · ${esc(clsName(w.classId))}</span>
+     <h2>${esc(s.name)}</h2><div class="muted small">${esc(w.title)}</div>
+     <label class="row small" style="margin-top:8px"><input type="checkbox" id="abs" style="width:22px;min-height:22px" ${r.abs?'checked':''}> Отсутствовал(а)</label></div>
+    <div class="big">${r.abs?'<b>н</b>':ok?`<b>${markOf(p)}</b><span>${totalOf(w,r)}/${mx} · ${r0(p)}%</span>`:`<span class="muted">не проверено<br>из ${mx} б.</span>`}</div></div>
+   ${r.abs?'':w.tasks.map((t,n)=>{const v=r.s?.[t.id],sg=r.sug?.[t.id],m=+t.max||0;
+     const btns=m<=12?Array.from({length:m+1},(_,k)=>`<button data-a="pt" data-t="${esc(t.id)}" data-v="${k}" aria-pressed="${v===k}" class="${sg===k&&v!==k?'sug':''}">${k}</button>`).join(''):`<input type="number" min="0" max="${m}" data-pt="${esc(t.id)}" value="${v??''}" style="max-width:120px"> <span class="muted">из ${m}</span>`;
+     return `<div class="task"><div class="tn">${n+1}</div><div><div class="tt">${esc(t.text||'Задание '+(n+1))}</div>${t.descr?`<div class="td">${esc(t.descr)}</div>`:''}<div class="pts">${btns}</div>${r.exp?.[t.id]&&(r.exp[t.id][0]||r.exp[t.id][1])?`<div class="td">Верно: <b>${esc(r.exp[t.id][0])}</b> · У ученика: <b>${esc(r.exp[t.id][1])}</b></div>`:''}${r.conf?.[t.id]==='low'||r.conf?.[t.id]==='medium'?`<div class="note" style="margin-top:6px;padding:6px 10px">${r.conf[t.id]==='low'?'ИИ не уверен — проверьте это задание сами':'Стоит перепроверить'}</div>`:''}${r.why?.[t.id]?`<div class="why">${esc(r.why[t.id])}</div>`:''}</div></div>`}).join('')}
+   <label class="f" style="margin-top:14px">Комментарий / обратная связь ученику<textarea id="cmt" placeholder="Что получилось, над чем поработать">${esc(r.c||'')}</textarea></label>
+   ${r.abs?'':aiBlock(w,r,ph)}
+   <div class="nav2"><button class="btn" data-a="prev" ${i<=0?'disabled':''}>← Предыдущий</button><button class="btn" data-a="clear">Очистить баллы</button><button class="btn" data-a="go-fb">Обратная связь</button><button class="btn pri" data-a="next" ${i>=st.length-1?'disabled':''}>Следующий →</button></div>`;
+}
+function aiBlock(w,r,ph){
+  if(!sample)return `<div class="ai"><h3>Проверка по фото</h3><p class="small muted">Проверка по фото и распознавание почерка работают в онлайн-версии в Claude. Перенесите данные через «Классы → Резервная копия».</p></div>`;
+  return `<div class="ai"><h3>Проверка по фото — распознавание почерка</h3>
+   <p class="small muted">Сфотографируйте страницы работы (можно несколько). Проверка идёт в два прохода на самой сильной доступной модели: 1) дословная расшифровка почерка — русский, казахский, английский, формулы; 2) ИИ сам решает каждое задание, сверяет с ответом ученика по фото и по дескрипторам и отмечает места, где не уверен. Баллы — подсказка: вы подтверждаете.</p>
+   <label class="f" style="max-width:320px;margin-bottom:10px">Строгость проверки<select id="strict">${Object.entries(STRICT).map(([k,v])=>`<option value="${k}" ${(w.strict||'std')===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+   ${imgOK?`<div class="row"><label class="btn">Добавить фото<input type="file" id="ph" accept="image/*" multiple class="hide"></label><label class="row small"><input type="checkbox" id="enh" style="width:22px;min-height:22px" checked> Усилить контраст бледных записей</label></div>
+   <div class="thumbs">${ph.map((p,k)=>`<figure><img src="${p.url}" alt="Страница ${k+1}"><button data-a="rmph" data-k="${k}">убрать</button></figure>`).join('')}</div>
+   <div class="row"><button class="btn red" data-a="ai" ${!ph.length||aiBusy?'disabled':''}>${aiBusy?'<span class="spin"></span>'+esc(aiStep||'Проверяю…'):'Расшифровать и проверить'}</button></div>`:`<p class="small">Изображения в этом окне недоступны. Можно вставить текст ответа ниже и проверить по нему.</p>`}
+   <div class="trans"><label class="f">Расшифровка работы (можно исправить неразборчивые места)<textarea id="trs" placeholder="Здесь появится расшифровка почерка. Можно также вписать ответы вручную.">${esc(r.tr||'')}</textarea></label>
+   <div class="row" style="margin-top:8px"><button class="btn" data-a="ai-text" ${aiBusy?'disabled':''}>Перепроверить по расшифровке</button><button class="btn ghost" data-a="ai-cmt" ${aiBusy?'disabled':''}>Написать комментарий по баллам</button></div></div>
+   ${r.unr?`<div class="note">Не удалось уверенно прочитать: ${esc(r.unr)}</div>`:''}
+   ${aiErr?`<div class="note">${esc(aiErr)}</div>`:''}</div>`;
+}
+function statsHTML(w){
+  const st=studentsOf(w),rs=st.map(s=>resOf(w,s.id)).filter(r=>isChecked(w,r));
+  const n=rs.length,abs=st.filter(s=>resOf(w,s.id)?.abs).length;
+  if(!n)return `<h2>Анализ работы</h2><p class="muted">Появится после проверки первых работ.</p>`;
+  const ps=rs.map(r=>pctOf(w,r)),mk=ps.map(markOf),avg=ps.reduce((a,b)=>a+b,0)/n;
+  const cnt=v=>mk.filter(m=>m===v).length;
+  const lv=[['Высокий (85–100%)',ps.filter(p=>p>=85).length],['Средний (40–84%)',ps.filter(p=>p>=40&&p<85).length],['Низкий (0–39%)',ps.filter(p=>p<40).length]];
+  const usp=r0((n-cnt(2))/n*100),kach=r0((cnt(4)+cnt(5))/n*100);
+  const tk=w.tasks.map((t,i)=>{const m=+t.max||0;const a=m?rs.reduce((s,r)=>s+(+r.s?.[t.id]||0),0)/(n*m)*100:0;return[i+1,t.text||'Задание '+(i+1),a]});
+  const hb=(l,v,max,red,lab)=>`<div class="hb"><span>${esc(l)}</span><s><i class="${red?'r':''}" style="width:${max?v/max*100:0}%"></i></s><span>${lab}</span></div>`;
+  return `<h2>Анализ: ${esc(w.title)}</h2>
+  <div class="kpi"><div class="paper">Проверено<b>${n} из ${st.length}</b><span class="small muted">${abs?`отсутствовали: ${abs}`:''}</span></div><div class="paper">Средний результат<b>${r0(avg)}%</b></div><div class="paper">Успеваемость<b>${usp}%</b></div><div class="paper">Качество знаний<b class="r">${kach}%</b></div></div>
+  <div class="cols"><section class="paper"><h3>Уровни учебных достижений</h3>${lv.map(([l,v],i)=>hb(l,v,n,i===2,v+' уч.')).join('')}
+   <h3 style="margin-top:14px">Оценки</h3>${[5,4,3,2].map(m=>hb('«'+m+'»',cnt(m),n,m===2,cnt(m)+' уч.')).join('')}</section>
+   <section class="paper"><h3>Выполнение заданий</h3>${tk.map(([i,t,a])=>hb(i+'. '+t,a,100,a<50,r0(a)+'%')).join('')}
+   ${tk.some(x=>x[2]<50)?`<p class="small" style="color:var(--red)">Затруднения: задания ${tk.filter(x=>x[2]<50).map(x=>x[0]).join(', ')}</p>`:''}</section></div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="copy-an">Скопировать анализ</button><button class="btn" data-a="copy-res">Скопировать результаты (для Excel)</button><span id="cpm" class="small muted"></span></div>`;
+}
+function analysisText(w){
+  const st=studentsOf(w),rs=st.map(s=>[s,resOf(w,s.id)]).filter(([,r])=>isChecked(w,r));const n=rs.length;if(!n)return'';
+  const ps=rs.map(([,r])=>pctOf(w,r)),mk=ps.map(markOf),c=v=>mk.filter(m=>m===v).length;
+  const tk=w.tasks.map((t,i)=>{const m=+t.max||0;return `${i+1}. ${t.text||''} — ${r0(m?rs.reduce((s,[,r])=>s+(+r.s?.[t.id]||0),0)/(n*m)*100:0)}%`});
+  return [`Анализ: ${workName(w)}, ${w.subject||''}, ${clsName(w.classId)}, ${fmtDate(w.date)}`,`Всего учащихся: ${st.length}, выполняли: ${n}`,`Максимальный балл: ${maxOf(w)}`,`Высокий уровень (85–100%): ${ps.filter(p=>p>=85).length}`,`Средний уровень (40–84%): ${ps.filter(p=>p>=40&&p<85).length}`,`Низкий уровень (0–39%): ${ps.filter(p=>p<40).length}`,`«5»: ${c(5)}, «4»: ${c(4)}, «3»: ${c(3)}, «2»: ${c(2)}`,`Успеваемость: ${r0((n-c(2))/n*100)}%, качество знаний: ${r0((c(4)+c(5))/n*100)}%`,`Средний процент выполнения: ${r0(ps.reduce((a,b)=>a+b,0)/n)}%`,'Выполнение заданий:',...tk,`Учащиеся с низким уровнем: ${rs.filter(([,r])=>pctOf(w,r)<40).map(([s])=>s.name).join(', ')||'нет'}`].join('\n');
+}
+function resultsTSV(w){
+  const head=['№','Ученик',...w.tasks.map((t,i)=>'Зад. '+(i+1)),'Балл','Макс.','%','Оценка','Комментарий'];
+  const rows=studentsOf(w).map((s,i)=>{const r=resOf(w,s.id);if(r?.abs)return[i+1,s.name,...w.tasks.map(()=>''),'отс.','','','',''];const ok=isChecked(w,r);
+    return[i+1,s.name,...w.tasks.map(t=>r?.s?.[t.id]??''),ok?totalOf(w,r):'',maxOf(w),ok?r0(pctOf(w,r)):'',ok?markOf(pctOf(w,r)):'',(r?.c||'').replace(/\s+/g,' ')]});
+  return [head,...rows].map(r=>r.join('\t')).join('\n');
+}
+
+/* ---------- works ---------- */
+function blankWork(){const c=Object.keys(S.classes)[0]||'';return{id:nid(),type:'sor',classId:c,subject:'',title:'',date:todayStr(),q:ui.sumQ||'1',tasks:[{id:nid(),text:'',descr:'',max:1}],key:'',res:{}}}
+function viewWorks(){
+  const subs=[...new Set(Object.values(S.works).map(w=>w.subject).filter(Boolean))];
+  const e=ui.edit;
+  const ed=e?`<div class="paper ed" id="editor"><h2>${S.works[e.id]?'Изменить работу':'Новая работа'}</h2>
+   <div class="seg" style="margin-bottom:12px">${Object.entries(TYPES).map(([k,v])=>`<button data-a="etype" data-v="${k}" aria-pressed="${e.type===k}">${v==='Тетрадь'?'Проверка тетрадей':v}</button>`).join('')}</div>
+   <div class="fg"><label class="f">Класс<select data-e="classId">${Object.values(S.classes).map(c=>`<option value="${esc(c.id)}" ${c.id===e.classId?'selected':''}>${esc(c.name)}</option>`).join('')||'<option value="">Сначала добавьте класс</option>'}</select></label>
+   <label class="f">Предмет<input data-e="subject" list="subs" value="${esc(e.subject)}" placeholder="Математика"><datalist id="subs">${subs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+   <label class="f">Четверть<select data-e="q">${[1,2,3,4].map(q=>`<option ${String(q)===String(e.q)?'selected':''}>${q}</option>`).join('')}</select></label>
+   <label class="f">Дата<input type="date" data-e="date" value="${esc(e.date)}"></label></div>
+   <label class="f" style="margin-bottom:12px">Название<input data-e="title" value="${esc(e.title)}" placeholder="${e.type==='nb'?'Проверка рабочих тетрадей':e.type==='soch'?'СОЧ за 2 четверть':'СОР №1 по разделу «…»'}"></label>
+   <h3 style="font-size:17px;margin:14px 0 4px">${e.type==='nb'?'Критерии проверки тетради':'Задания и дескрипторы'} <span class="muted small">· всего ${maxOf(e)} б.</span></h3>
+   <div class="trow small muted"><span>№</span><span>${e.type==='nb'?'Критерий':'Задание / критерий оценивания'}</span><span class="dsc">Дескриптор</span><span>Балл</span><span></span></div>
+   ${e.tasks.map((t,i)=>`<div class="trow"><b>${i+1}</b><input data-task="${esc(t.id)}" data-f="text" value="${esc(t.text)}" aria-label="Задание ${i+1}"><input class="dsc" data-task="${esc(t.id)}" data-f="descr" value="${esc(t.descr)}" placeholder="Обучающийся…" aria-label="Дескриптор ${i+1}"><input type="number" min="0" max="50" data-task="${esc(t.id)}" data-f="max" value="${esc(t.max)}" aria-label="Балл ${i+1}"><button class="x" data-a="rmtask" data-id="${esc(t.id)}" aria-label="Удалить задание">×</button></div>`).join('')}
+   <button class="btn" data-a="addtask" style="margin:6px 0 14px">+ Добавить задание</button>
+   <p class="small muted" style="margin:0 0 6px">Файл с правильными ответами можно загрузить во вкладке «Ключи ответов».</p><label class="f">Ключ ответов / эталон (поможет ИИ при проверке по фото)<textarea data-e="key" placeholder="1) 3/4  2) x = 5  3) …">${esc(e.key)}</textarea></label>
+   <div class="row" style="margin-top:14px"><button class="btn pri" data-a="savework">Сохранить</button><button class="btn ghost" data-a="cancel">Отмена</button>${S.works[e.id]?`<button class="btn ghost" data-a="delwork" style="margin-left:auto;color:var(--red)">${ui.confirmDel?'Точно удалить вместе с результатами?':'Удалить работу'}</button>`:''}</div>
+   <p id="edmsg" class="small" style="color:var(--red)"></p></div>`:'';
+  const list=sortedWorks();
+  return `${ed}<div class="tools"><h2 style="flex:1;font-size:26px">Работы</h2>${e?'':'<button class="btn pri" data-a="new-work">Новая работа</button>'}</div>
+  ${list.length?`<div class="grid">${list.map(w=>{const st=studentsOf(w),ch=st.filter(s=>isChecked(w,resOf(w,s.id))).length;
+    return `<div class="paper card"><div><span class="chip ${w.type}">${esc(TYPES[w.type])}</span> <span class="muted small">${esc(clsName(w.classId))} · ${esc(w.q)} четв. · ${fmtDate(w.date)}</span></div><h3>${esc(w.title||'Без названия')}</h3><div class="muted small">${esc(w.subject||'')} · ${w.tasks.length} зад. · ${maxOf(w)} б. · проверено ${ch}/${st.length}</div>
+    <div class="row"><button class="btn pri" data-a="open" data-id="${esc(w.id)}">Проверять</button><button class="btn" data-a="edit-work" data-id="${esc(w.id)}">Изменить</button></div></div>`}).join('')}</div>`:(e?'':emptyState())}`;
+}
+
+/* ---------- classes ---------- */
+function viewClasses(){
+  const cs=Object.values(S.classes).sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true}));
+  if(!S.classes[ui.cls]&&ui.cls!=='new')ui.cls=cs[0]?.id||'new';
+  const c=S.classes[ui.cls]||{id:'new',name:'',students:[]};
+  return `<div class="tools"><h2 style="flex:1;font-size:26px">Классы</h2></div>
+  <div class="desk"><div class="paper roster">${cs.map(k=>`<button data-a="cls" data-id="${esc(k.id)}" aria-current="${k.id===ui.cls}"><span class="nm">${esc(k.name)}</span><span class="sc">${k.students.length} уч.</span></button>`).join('')}<button data-a="cls" data-id="new" aria-current="${ui.cls==='new'}"><span class="nm" style="color:var(--blue2)">+ Новый класс</span></button></div>
+  <div class="paper ed ruled"><h2>${c.id==='new'?'Новый класс':esc(c.name)}</h2>
+   <label class="f" style="margin-bottom:12px">Название класса<input id="cname" value="${esc(c.name)}" placeholder="7 «А»"></label>
+   <label class="f">Ученики — по одному в строке (можно вставить из Kundelik или Excel)<textarea id="clist" style="min-height:300px" placeholder="Абдуллаева Аружан&#10;Ахметов Нурсултан&#10;…">${esc(c.students.map(s=>s.name).join('\n'))}</textarea></label>
+   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="savecls">Сохранить класс</button><button class="btn ghost" data-a="sortcls">Отсортировать по алфавиту</button>${c.id!=='new'?`<button class="btn ghost" data-a="delcls" style="margin-left:auto;color:var(--red)">${ui.confirmDel?'Точно удалить класс?':'Удалить класс'}</button>`:''}</div>
+   <p id="clmsg" class="small muted"></p></div></div>
+  <section class="paper ed" style="margin-top:16px"><h2>Резервная копия и перенос данных</h2>
+   <p class="small muted" style="margin-top:0">Сохраните все классы, работы, баллы и отзывы в один файл. Файл копии не зашифрован — храните его в надёжном месте. Так можно перенести данные между онлайн- и офлайн-версией или на другое устройство.</p>
+   <div class="row"><button class="btn pri" data-a="bk-save">Скачать резервную копию</button><label class="btn">Загрузить из файла<input type="file" id="bk" accept=".json,application/json" class="hide"></label><span id="cpm" class="small muted"></span></div></section>`;
+}
+
+/* ---------- summary ---------- */
+function viewSum(){
+  const cs=Object.values(S.classes);
+  if(!cs.length)return emptyState();
+  if(!S.classes[ui.sumCls])ui.sumCls=cs[0].id;
+  const all=Object.values(S.works).filter(w=>w.classId===ui.sumCls&&String(w.q)===String(ui.sumQ));
+  const subs=[...new Set(all.map(w=>w.subject||''))];
+  if(!subs.includes(ui.sumSubj))ui.sumSubj=subs[0]??'';
+  const ws=all.filter(w=>(w.subject||'')===ui.sumSubj).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const nb=ws.filter(w=>w.type==='nb'),sor=ws.filter(w=>w.type==='sor'),soch=ws.filter(w=>w.type==='soch');
+  const tools=`<div class="tools"><label class="f">Класс<select id="sCls">${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===ui.sumCls?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+   <label class="f" style="flex:0 1 140px">Четверть<select id="sQ">${[1,2,3,4].map(q=>`<option ${String(q)===String(ui.sumQ)?'selected':''}>${q}</option>`).join('')}</select></label>
+   <label class="f">Предмет<select id="sSubj">${subs.map(s=>`<option value="${esc(s)}" ${s===ui.sumSubj?'selected':''}>${esc(s||'без предмета')}</option>`).join('')||'<option>нет работ</option>'}</select></label></div>`;
+  if(!ws.length)return tools+`<div class="paper ed"><p>За эту четверть по классу пока нет работ.</p><button class="btn pri" data-a="new-work">Новая работа</button></div>`;
+  const rows=sumRows(ui.sumCls,nb,sor,soch);
+  return tools+`<h2 style="font-size:26px;margin-bottom:6px">${esc(clsName(ui.sumCls))} · ${esc(ui.sumSubj||'')} · ${esc(ui.sumQ)} четверть</h2>
+  <p class="muted small" style="margin-top:0">Итог = ФО 25% + СОР 25% + СОЧ 50%. ФО — средний процент проверок тетрадей. Если какой-то части нет, веса пересчитываются. Шкала: 0–39% «2», 40–64% «3», 65–84% «4», 85–100% «5».</p>
+  <div class="tw scroll"><table class="stack"><thead><tr><th>Ученик</th><th>ФО, %</th>${sor.map((w,i)=>`<th title="${esc(w.title)}">СОР ${i+1}, %</th>`).join('')}<th>СОР ср., %</th>${soch.length?'<th>СОЧ, %</th>':''}<th>Итог, %</th><th>Оценка</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.fo??'—'}</td>${r.sors.map(v=>`<td>${v??'—'}</td>`).join('')}<td>${r.sorAvg??'—'}</td>${soch.length?`<td>${r.soch??'—'}</td>`:''}<td><b>${r.tot??'—'}</b></td><td class="m">${r.mark??''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="csv">Скачать для Excel (CSV)</button><button class="btn" data-a="copy-sum">Скопировать таблицу</button><span id="cpm" class="small muted"></span></div>
+  <p class="foot">Проверьте итог по правилам вашей школы перед выставлением в журнал.</p>`;
+}
+function sumRows(cid,nb,sor,soch){
+  const avg=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+  const p=(w,sid)=>{const r=resOf(w,sid);return isChecked(w,r)?pctOf(w,r):null};
+  return (S.classes[cid]?.students||[]).map(s=>{
+    const fo=avg(nb.map(w=>p(w,s.id))),sors=sor.map(w=>p(w,s.id)),sa=avg(sors),so=avg(soch.map(w=>p(w,s.id)));
+    const parts=[[fo,.25],[sa,.25],[so,.5]].filter(x=>x[0]!=null),wsum=parts.reduce((a,x)=>a+x[1],0);
+    const tot=wsum?parts.reduce((a,x)=>a+x[0]*x[1],0)/wsum:null;
+    const f=v=>v==null?null:r0(v);
+    return{name:s.name,fo:f(fo),sors:sors.map(f),sorAvg:f(sa),soch:f(so),tot:tot==null?null:Math.round(tot*10)/10,mark:tot==null?null:markOf(tot)};
+  });
+}
+function sumTable(sep){
+  const all=Object.values(S.works).filter(w=>w.classId===ui.sumCls&&String(w.q)===String(ui.sumQ)&&(w.subject||'')===ui.sumSubj).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const nb=all.filter(w=>w.type==='nb'),sor=all.filter(w=>w.type==='sor'),soch=all.filter(w=>w.type==='soch');
+  const head=['Ученик','ФО %',...sor.map((w,i)=>'СОР '+(i+1)+' %'),'СОР ср. %',...(soch.length?['СОЧ %']:[]),'Итог %','Оценка'];
+  const q=v=>{v=String(v??'');return sep===';'&&/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return [head,...sumRows(ui.sumCls,nb,sor,soch).map(r=>[r.name,r.fo,...r.sors,r.sorAvg,...(soch.length?[r.soch]:[]),String(r.tot??'').replace('.',','),r.mark])].map(r=>r.map(q).join(sep)).join('\n');
+}
+
+/* ---------- AI actions ---------- */
+function rubric(w){return w.tasks.map((t,i)=>`Задание ${i+1} (id ${t.id}, максимум ${+t.max||0} б.): ${t.text||'—'}${t.descr?`. Дескриптор: ${t.descr}`:''}${t.ans?`. ПРАВИЛЬНЫЙ ОТВЕТ (ключ учителя): ${t.ans}`:''}`).join('\n')}
+const keyText=w=>w.key||(w.tasks.some(t=>t.ans)?'правильные ответы указаны у заданий выше':'не дан — реши задания сам');
+function ctx(w){return `Работа: ${TYPES[w.type]==='Тетрадь'?'проверка тетради':TYPES[w.type]} «${w.title}», предмет: ${w.subject||'не указан'}, класс: ${clsName(w.classId)}.`}
+const STRICT={hard:['Строго — как на внешнем модерировании','Будь строгим: балл ставится, только если дескриптор выполнен полностью и без ошибок; недочёты в записи, единицах измерения, оформлении ответа снижают балл.'],std:['Стандартно — по дескрипторам','Ставь баллы точно по дескрипторам: за каждый выполненный дескриптор — его балл, частично выполненный дескриптор — частичный балл, если это предусмотрено.'],soft:['Мягко — засчитывать верный ход решения','Если ход решения верный, а ошибка вычислительная или описка, засчитывай баллы за выполненные шаги; не снижай за оформление.']};
+const RULES=`Правила проверки:
+- Сначала САМ реши каждое задание полностью, шаг за шагом, и получи верный ответ (если дан ключ — сверь своё решение с ключом; при расхождении доверяй ключу, но отметь это).
+- Затем сравни с ответом ученика: смотри не только на итог, но и на ход решения, промежуточные шаги, единицы измерения, знаки, равносильность записи (3/4 = 0,75 = 75%).
+- Для языков: проверяй орфографию, грамматику, пунктуацию, соответствие заданию и объём; для казахского языка учитывай его правила.
+- Ошибки ученика не исправляй в расшифровке. Зачёркнутое не считается ответом.
+- Не выдумывай: если ответ не виден или не читается, так и скажи и поставь confidence "low".
+- Баллы — целые числа от 0 до максимума задания.`;
+const SCHEMA=`Верни только JSON без пояснений:
+{"transcript":"дословная расшифровка всего написанного учеником, по заданиям, с пометкой [неразборчиво: вариант?] там, где не уверен",
+ "scores":[{"id":"id задания","expected":"верный ответ (кратко)","student":"ответ ученика (кратко)","points":число,"why":"кратко, по-русски, 1 предложение: за что снят или поставлен балл","confidence":"high | medium | low"}],
+ "comment":"обратная связь ученику, 2–3 предложения: что получилось, что улучшить",
+ "feedback":{"good":"что получилось (конкретно, по заданиям), 1–2 предложения, обращение на «ты»","improve":"над чем поработать: какие ошибки и в каких заданиях, 1–2 предложения","rec":"конкретные рекомендации: что повторить и какое упражнение выполнить, 1–2 предложения"},
+ "unreadable":"какие места не удалось уверенно прочитать, или пустая строка"}`;
+async function enhance(file,boost){
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const g=c.getContext('2d');if(boost)g.filter='grayscale(1) contrast(1.6) brightness(1.08)';g.drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+}
+function applyAI(w,sid,v,fromPhoto){
+  setRes(w,sid,r=>{r.s=r.s||{};r.sug={};r.why={};r.exp={};r.conf={};
+    for(const x of v?.scores||[]){const t=w.tasks.find(t=>t.id===x.id)||w.tasks[(+x.id||0)-1];if(!t)continue;
+      const p=Math.max(0,Math.min(+t.max||0,Math.round(+x.points||0)));r.s[t.id]=p;r.sug[t.id]=p;if(x.why)r.why[t.id]=String(x.why);r.exp[t.id]=[String(x.expected??''),String(x.student??'')];r.conf[t.id]=String(x.confidence||'')}
+    if(fromPhoto&&v?.transcript)r.tr=String(v.transcript);
+    if(v?.comment&&!r.c)r.c=String(v.comment);
+    if(v?.feedback&&typeof v.feedback==='object')r.fb={good:String(v.feedback.good||''),improve:String(v.feedback.improve||''),rec:String(v.feedback.rec||''),src:'ai',lang:'ru'};
+    r.unr=String(v?.unreadable||'');r.ai=true});
+}
+async function runAI(kind){
+  const w=S.works[ui.work],sid=ui.stu;if(!w||!sid||aiBusy)return;
+  aiBusy=true;aiErr='';aiStep='Проверяю…';renderSheet();
+  try{
+    const r=resOf(w,sid)||{s:{}};
+    const strict=(STRICT[w.strict]||STRICT.std)[1];
+    if(kind==='photo'){
+      const ph=photos[w.id+':'+sid]||[];
+      aiStep='Шаг 1 из 2: читаю почерк…';renderSheet();
+      const t1=await sample.json(`Ты — эксперт по чтению рукописного текста школьников Казахстана. ${ctx(w)}
+На фото — страницы работы ученика (${ph.length} шт., по порядку). Почерк может быть неаккуратным, слитным, с наклоном, мелким, с исправлениями и зачёркиваниями; язык — русский, казахский (ә, ғ, қ, ң, ө, ұ, ү, һ, і) или английский; возможны формулы, дроби, степени, чертежи и таблицы.
+Задания работы (для контекста, чтобы разбирать неясные буквы и цифры):\n${rubric(w)}
+Дословно расшифруй всё, что написал ученик, по заданиям и по порядку. Формулы записывай понятно (дроби как a/b, степени как x^2, корни как √). Сохраняй ошибки ученика как есть. Зачёркнутое пропускай или помечай [зачёркнуто]. Если символ можно прочитать двояко (1/7, 4/9, 5/S, 0/6, а/о, и/н, ш/щ), выбери вариант по смыслу и контексту и укажи сомнение в квадратных скобках: [неразборчиво: 7 или 1?].
+Верни только JSON: {"transcript":"полная расшифровка","unreadable":"что не удалось уверенно прочитать, или пустая строка"}`,{images:ph.map(p=>p.blob),modelTier:'complex'});
+      setRes(w,sid,x=>{x.tr=String(t1?.transcript||'');x.unr=String(t1?.unreadable||'')});
+      aiStep='Шаг 2 из 2: решаю задания и сверяю с фото…';renderSheet();
+      const v=await sample.json(`Ты — опытный учитель-эксперт в школе Казахстана, проверяешь работу по критериальному оцениванию. ${ctx(w)}
+Тебе даны фото работы ученика и предварительная расшифровка почерка. Расшифровка может содержать ошибки чтения: в спорных местах смотри на фото и доверяй фото.
+Критерии:\n${rubric(w)}
+Ключ ответов / эталон:\n${keyText(w)}
+${RULES}
+${strict}
+Предварительная расшифровка:\n${t1?.transcript||''}
+${SCHEMA}
+В "transcript" верни исправленную расшифровку (с учётом повторного взгляда на фото).`,{images:ph.map(p=>p.blob),modelTier:'complex'});
+      applyAI(w,sid,v,true);
+    }else if(kind==='text'){
+      const tr=$('#trs')?.value||r.tr||'';if(!tr.trim())throw{message:'Сначала добавьте расшифровку или фото.'};
+      setRes(w,sid,x=>{x.tr=tr});
+      const v=await sample.json(`Ты — опытный учитель в школе Казахстана. ${ctx(w)}
+Ниже — расшифровка ответов ученика (учитель мог исправить неразборчивые места; расшифровка верна). Оцени каждое задание по дескрипторам и ключу.
+Критерии:\n${rubric(w)}
+Ключ ответов / эталон:\n${keyText(w)}
+${RULES}
+${strict}
+Расшифровка:\n${tr}
+${SCHEMA}
+В "transcript" верни расшифровку без изменений.`,{modelTier:'complex'});
+      applyAI(w,sid,v,false);
+    }else{
+      const lines=w.tasks.map((t,i)=>`${i+1}. ${t.text||''}${t.descr?' ('+t.descr+')':''}: ${r.s?.[t.id]??'—'} из ${+t.max||0}`).join('\n');
+      const res=await sample(`Ты — доброжелательный учитель в Казахстане. ${ctx(w)} Баллы ученика по заданиям:\n${lines}\nИтого ${totalOf(w,r)} из ${maxOf(w)}.
+Напиши обратную связь ученику по-русски в 2–3 предложениях: похвали за конкретное, назови, что повторить, и дай один совет. Только текст комментария, без имени и приветствия.`,{modelTier:'complex'});
+      setRes(w,sid,x=>{x.c=res.text.trim()});
+    }
+  }catch(e){aiErr=e?.code==='not_granted'?'Доступ к ИИ не разрешён.':e?.code==='rate_limited'?'Слишком много запросов — подождите минуту.':(e?.message||'Не удалось выполнить проверку.')}
+  aiBusy=false;aiStep='';
+  if(ui.tab==='check'){renderSheet();const ro=$('#roster');if(ro)ro.innerHTML=rosterHTML(w);const st=$('#stats');if(st)st.innerHTML=statsHTML(w)}
+}
+
+
+/* ---------- keys ---------- */
+let kd={files:[],text:'',imgs:[],draft:null,busy:false,err:'',replace:false,step:'',wid:null};
+const resetKd=()=>{kd={files:[],text:'',imgs:[],draft:null,busy:false,err:'',replace:kd.replace,step:'',wid:ui.work}};
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/',PDFJS=CDN+'pdf.js/3.11.174/pdf.min.js',PDFW=CDN+'pdf.js/3.11.174/pdf.worker.min.js',MAMMOTH=CDN+'mammoth/1.6.0/mammoth.browser.min.js';
+const loadScript=src=>new Promise((res,rej)=>{const o=document.querySelector(`script[src="${src}"]`);if(o&&o.dataset.ok){res();return}const sc=o||document.createElement('script');sc.src=src;sc.onload=()=>{sc.dataset.ok=1;res()};sc.onerror=()=>rej(new Error('Не удалось загрузить модуль чтения файла — проверьте интернет'));if(!o)document.head.appendChild(sc)});
+async function readKeyFiles(files){
+  for(const f of files){
+    const n=f.name.toLowerCase();
+    if(f.type.startsWith('image/')){kd.imgs.push(await enhance(f,false));kd.files.push(f.name)}
+    else if(n.endsWith('.pdf')){
+      await loadScript(PDFW);await loadScript(PDFJS);
+      const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let txt='';
+      for(let i=1;i<=Math.min(pdf.numPages,12);i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();const t=tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('');txt+=t+'\n';
+        if(t.trim().length<40&&kd.imgs.length<12){const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;kd.imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}}
+      kd.text+=`\n--- ${f.name} ---\n`+txt;kd.files.push(f.name)}
+    else if(n.endsWith('.docx')){await loadScript(MAMMOTH);const r=await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});kd.text+=`\n--- ${f.name} ---\n`+r.value;kd.files.push(f.name)}
+    else if(n.endsWith('.txt')||n.endsWith('.csv')||f.type.startsWith('text/')){kd.text+=`\n--- ${f.name} ---\n`+await f.text();kd.files.push(f.name)}
+    else throw new Error(`Формат «${f.name}» не поддерживается. Подойдут фото или скан, PDF, Word (.docx), .txt. Старый .doc сохраните как .docx.`);
+  }
+}
+function viewKeys(){
+  const ws=sortedWorks();if(!ws.length)return emptyState();
+  if(!S.works[ui.work])ui.work=ws[0].id;
+  if(kd.wid!==ui.work)resetKd();
+  const w=S.works[ui.work],d=kd.draft;
+  const up=`<section class="paper ed ruled"><h2>Загрузить файл с правильными ответами</h2>
+   <p class="small muted" style="margin-top:0">Фото или скан ключа (можно от руки), PDF, Word (.docx) или текстовый файл. Можно загрузить спецификацию СОР/СОЧ целиком — Claude найдёт ответы и разложит их по заданиям.</p>
+   <div class="row"><label class="btn pri">Выбрать файл<input type="file" id="kf" accept="image/*,.pdf,.docx,.txt,.csv,application/pdf" multiple class="hide"></label>
+   ${kd.files.length?`<span class="small">${kd.files.map(esc).join(', ')}</span><button class="btn ghost" data-a="kd-clear">Убрать</button>`:'<span class="small muted">Файл не выбран</span>'}</div>
+   <label class="row small" style="margin:12px 0"><input type="checkbox" id="kdrep" style="width:22px;min-height:22px" ${kd.replace?'checked':''}> Также заполнить задания, дескрипторы и баллы из файла (заменит текущие ${w.tasks.length} зад.)</label>
+   <div class="row">${sample?`<button class="btn red" data-a="kd-run" ${!kd.files.length||kd.busy?'disabled':''}>${kd.busy?'<span class="spin"></span>'+esc(kd.step):'Распознать ответы'}</button>`:`${kd.text?'<button class="btn" data-a="kd-plain">Вставить текст файла в общий ключ</button>':''}<span class="small muted">Распознавание файла работает в онлайн-версии в Claude. Ответы можно вписать ниже вручную.</span>`}</div>
+   ${kd.err?`<div class="note">${esc(kd.err)}</div>`:''}</section>`;
+  const prev=d?`<section class="paper ed"><h2>Проверьте распознанные ответы</h2>
+   ${d.notes?`<div class="note" style="margin-bottom:10px">${esc(d.notes)}</div>`:''}
+   ${d.tasks.map((t,i)=>`<div class="task"><div class="tn">${i+1}</div><div style="display:grid;gap:8px">
+     ${d.replace?`<label class="f">Задание<input data-kd="${i}" data-f="text" value="${esc(t.text)}"></label><div class="fg" style="margin:0"><label class="f">Дескриптор<input data-kd="${i}" data-f="descr" value="${esc(t.descr)}"></label><label class="f">Балл<input type="number" min="0" data-kd="${i}" data-f="max" value="${esc(t.max)}"></label></div>`:`<div class="tt">${esc(w.tasks[i]?.text||'Задание '+(i+1))}</div>`}
+     <label class="f">Правильный ответ<textarea data-kd="${i}" data-f="answer" style="min-height:60px">${esc(t.answer)}</textarea></label></div></div>`).join('')}
+   <div class="row" style="margin-top:14px"><button class="btn pri" data-a="kd-apply">Сохранить ключ</button><button class="btn ghost" data-a="kd-cancel">Отменить</button></div></section>`:'';
+  const cur=d?'':`<section class="paper ed"><h2>Ключ: ${esc(w.title)}</h2>${w.keyFile?`<p class="small muted" style="margin-top:0">Из файла: ${esc(w.keyFile)}</p>`:''}
+   ${w.tasks.map((t,i)=>`<div class="task"><div class="tn">${i+1}</div><div><div class="tt">${esc(t.text||'Задание '+(i+1))} <span class="muted small">· ${+t.max||0} б.</span></div>${t.descr?`<div class="td">${esc(t.descr)}</div>`:''}
+     <label class="f" style="margin-top:6px">Правильный ответ<textarea data-ans="${esc(t.id)}" style="min-height:52px" placeholder="Например: 3/5 > 4/7">${esc(t.ans||'')}</textarea></label></div></div>`).join('')}
+   <label class="f" style="margin-top:12px">Общие указания к проверке (необязательно)<textarea id="gkey" placeholder="Например: засчитывать ответ без единиц измерения; орфографические ошибки не снижают балл">${esc(w.key||'')}</textarea></label>
+   <p class="small muted">Изменения сохраняются автоматически. ИИ при проверке опирается на эти ответы.</p></section>`;
+  return `<div class="tools"><label class="f">Работа<select id="selWork">${workOptions(ui.work)}</select></label><button class="btn" data-a="open" data-id="${esc(w.id)}">Перейти к проверке</button></div>${up}${prev}${cur}`;
+}
+async function runKey(){
+  const w=S.works[ui.work];if(!w||kd.busy)return;kd.busy=true;kd.err='';kd.step='Читаю файл и ищу ответы…';render();
+  try{
+    const list=w.tasks.map((t,i)=>`${i+1}. ${t.text||'—'}${t.descr?' ('+t.descr+')':''}, ${+t.max||0} б.`).join('\n');
+    const v=await sample.json(`Ты — опытный учитель в школе Казахстана. Тебе дан файл с ключом ответов или спецификацией к работе: ${ctx(w)}
+Файл может быть фото рукописного или печатного ключа, сканом, PDF или документом Word; язык — русский, казахский или английский.
+${kd.replace?`Извлеки ПОЛНЫЙ список заданий в порядке номеров: краткая формулировка, дескриптор(ы), балл и правильный ответ. Если дескриптор не указан — пустая строка; если балл не указан — оцени по аналогии (не меньше 1).`:`Задания работы уже заданы учителем:\n${list}\nСопоставь ответы из файла этим заданиям по номеру и по смыслу. Верни ровно ${w.tasks.length} элементов в том же порядке; если ответа на задание нет — answer пустой.`}
+Ответ записывай полно и точно, как в файле: итоговый ответ, а если в файле есть решение, критерии или варианты допустимых ответов — кратко добавь их. Формулы: дроби a/b, степени x^2, корни √. Ничего не придумывай: если в файле ответа нет, не решай задание сам.
+${kd.text?`Текст файла:\n${kd.text.slice(0,60000)}`:''}
+Верни только JSON: {"tasks":[{"n":1,"text":"","descr":"","max":1,"answer":""}],"notes":"что не удалось найти или прочитать, или пустая строка"}`,{images:kd.imgs.length?kd.imgs:undefined,modelTier:'complex'});
+    const t=(v?.tasks||[]).map(x=>({text:String(x.text||''),descr:String(x.descr||''),max:Math.max(0,Math.round(+x.max||0))||1,answer:String(x.answer||'')}));
+    if(!t.length)throw new Error('В файле не найдено ответов. Попробуйте фото получше или другой файл.');
+    kd.draft={replace:kd.replace,tasks:kd.replace?t:w.tasks.map((_,i)=>t[i]||{text:'',descr:'',max:1,answer:''}),notes:String(v?.notes||'')};
+  }catch(e){kd.err=e?.code==='rate_limited'?'Слишком много запросов — подождите минуту.':e?.code==='not_granted'?'Доступ к ИИ не разрешён.':(e?.message||'Не удалось распознать файл.')}
+  kd.busy=false;if(ui.tab==='keys')render();
+}
+function applyKey(){
+  const w=S.works[ui.work],d=kd.draft;if(!w||!d)return;
+  if(d.replace)w.tasks=d.tasks.map((t,i)=>({id:w.tasks[i]?.id||nid(),text:t.text,descr:t.descr,max:Math.max(0,+t.max||0),ans:t.answer}));
+  else d.tasks.forEach((t,i)=>{if(w.tasks[i])w.tasks[i].ans=t.answer});
+  w.keyFile=kd.files.join(', ');put('works',w);resetKd();render();
+}
+
+
+/* ---------- feedback ---------- */
+const PREF='proverka-prefs';let prefs={teacher:'',school:'',lang:'ru'};
+try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREF)||'{}')}}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}};
+const DOCXJS='docx.umd.js';
+const LBL={ru:{title:'Лист обратной связи',stu:'Ученик',task:'Задание / критерий',descr:'Дескриптор',pts:'Балл',res:'Результат',full:'Достигнут',part:'Частично',none:'Не достигнут',total:'Итого',of:'из',mark:'Оценка',lvl:'Уровень учебных достижений',lv:['низкий','средний','высокий'],good:'Что получилось',improve:'Над чем поработать',rec:'Рекомендации',cmt:'Комментарий учителя',teacher:'Учитель',date:'Дата',parent:'Подпись родителя',school:'Школа',cls:'Класс',abs:'отсутствовал(а)'},
+ kz:{title:'Кері байланыс парағы',stu:'Оқушы',task:'Тапсырма / критерий',descr:'Дескриптор',pts:'Балл',res:'Нәтиже',full:'Орындалды',part:'Ішінара',none:'Орындалмады',total:'Барлығы',of:'/',mark:'Баға',lvl:'Оқу жетістіктерінің деңгейі',lv:['төмен','орта','жоғары'],good:'Жақсы орындалғаны',improve:'Не жетілдіру керек',rec:'Ұсыныстар',cmt:'Мұғалімнің пікірі',teacher:'Мұғалім',date:'Күні',parent:'Ата-ананың қолы',school:'Мектеп',cls:'Сынып',abs:'қатыспады'}};
+const workName=w=>(w.title||'').toUpperCase().startsWith(TYPES[w.type].toUpperCase())?w.title:`${TYPES[w.type]}: ${w.title}`;
+const lvIdx=p=>p>=85?2:p>=40?1:0;
+function tplFb(w,r,lang){
+  const full=[],part=[],none=[];
+  w.tasks.forEach((t,i)=>{const v=+r?.s?.[t.id]||0,m=+t.max||0,nm=`${i+1} (${t.text||'—'})`;(v>=m&&m?full:v>0?part:none).push(nm)});
+  const weak=[...part,...none];
+  if(lang==='kz')return{good:full.length?`Келесі тапсырмаларды дұрыс орындадың: ${full.join('; ')}.`:'Жұмысты орындауға кірістің — бұл алғашқы қадам.',
+    improve:[part.length?`Ішінара орындалған: ${part.join('; ')}.`:'',none.length?`Орындалмаған: ${none.join('; ')}.`:''].filter(Boolean).join(' ')||'Барлық тапсырма орындалды — жарайсың!',
+    rec:weak.length?`Тақырыпты қайтала: ${weak.join('; ')}. Қателеріңді талдап, ұқсас тапсырмаларды орында.`:'Осы қарқынмен жалғастыр, күрделірек тапсырмаларды байқап көр.',src:'tpl',lang};
+  return{good:full.length?`Верно выполнены задания: ${full.join('; ')}.`:'Ты приступил(а) к выполнению работы — это первый шаг.',
+    improve:[part.length?`Выполнены частично: ${part.join('; ')}.`:'',none.length?`Не выполнены: ${none.join('; ')}.`:''].filter(Boolean).join(' ')||'Все задания выполнены — так держать!',
+    rec:weak.length?`Повтори материал по заданиям: ${weak.join('; ')}. Разбери свои ошибки и реши 2–3 похожих задания.`:'Продолжай в том же темпе, попробуй задания повышенной сложности.',src:'tpl',lang};
+}
+const fbOf=(w,r)=>r?.fb&&(r.fb.lang||'ru')===prefs.lang?r.fb:tplFb(w,r,prefs.lang);
+let fbBusy=false,fbStop=false,fbMsg='';
+function fbStudents(w){return studentsOf(w).filter(s=>isChecked(w,resOf(w,s.id)))}
+function viewFb(){
+  const ws=sortedWorks();if(!ws.length)return emptyState();
+  if(!S.works[ui.work])ui.work=ws[0].id;
+  const w=S.works[ui.work],st=fbStudents(w);
+  if(!st.find(s=>s.id===ui.stu))ui.stu=st[0]?.id||null;
+  const tools=`<div class="tools"><label class="f">Работа<select id="selWork">${workOptions(ui.work)}</select></label>
+   <label class="f" style="flex:0 1 170px">Язык листа<select id="fbLang"><option value="ru" ${prefs.lang==='ru'?'selected':''}>Русский</option><option value="kz" ${prefs.lang==='kz'?'selected':''}>Қазақша</option></select></label>
+   <label class="f" style="flex:1 1 220px">Учитель (для подписи)<input id="fbTeacher" value="${esc(prefs.teacher)}" placeholder="Фамилия И. О."></label></div>`;
+  if(!st.length)return tools+`<div class="paper ed"><p>По этой работе ещё нет проверенных учеников. Сначала выставьте баллы во вкладке «Проверка».</p><button class="btn pri" data-a="open" data-id="${esc(w.id)}">Перейти к проверке</button></div>`;
+  const nAI=st.filter(s=>resOf(w,s.id)?.fb?.src==='ai'&&(resOf(w,s.id).fb.lang||'ru')===prefs.lang).length;
+  return tools+`<div class="paper ed" style="padding:14px 18px"><div class="row" style="justify-content:space-between"><span><b>${st.length}</b> листов готово по баллам · ИИ-текст: ${nAI} из ${st.length}</span>
+   <span class="row">${sample?(fbBusy?`<button class="btn" data-a="fb-stop">Остановить</button>`:`<button class="btn red" data-a="fb-all">Написать с ИИ для всех</button>`):''}<button class="btn pri" data-a="fb-dl-all" ${fbBusy?'disabled':''}>Скачать все листы (Word)</button></span></div>
+   ${fbMsg?`<p class="small" style="margin:8px 0 0;color:var(--red)">${fbBusy?'<span class="spin"></span>':''}${esc(fbMsg)}</p>`:''}</div>
+   <div class="desk"><div class="paper roster" id="fbRoster">${fbRosterHTML(w)}</div><div class="paper sheet" id="fbSheet">${fbSheetHTML(w)}</div></div>`;
+}
+function fbRosterHTML(w){return fbStudents(w).map((s,i)=>{const r=resOf(w,s.id),ai=r?.fb?.src==='ai'&&(r.fb.lang||'ru')===prefs.lang;
+  return `<button data-a="fbstu" data-id="${esc(s.id)}" aria-current="${s.id===ui.stu}"><span class="nm">${esc(s.name)}</span><span class="sc">${ai?'ИИ':r?.fb?'изм.':'по баллам'}</span><span class="mk">${markOf(pctOf(w,r))}</span></button>`}).join('')}
+function fbSheetHTML(w){
+  const s=fbStudents(w).find(x=>x.id===ui.stu);if(!s)return'';
+  const r=resOf(w,s.id),L=LBL[prefs.lang],f=fbOf(w,r),p=pctOf(w,r);
+  const res=t=>{const v=+r.s?.[t.id]||0,m=+t.max||0;return v>=m&&m?L.full:v>0?L.part:L.none};
+  return `<div class="muted small">${esc(TYPES[w.type])} · ${esc(w.title)} · ${esc(w.subject||'')} · ${esc(clsName(w.classId))} · ${fmtDate(w.date)}</div>
+   <h2 style="margin:6px 0 2px">${esc(L.title)}</h2><div style="font-size:20px;font-weight:500">${esc(s.name)}</div>
+   <div class="tw scroll" style="margin:14px 0"><table class="stack"><thead><tr><th>№</th><th style="text-align:start">${esc(L.task)}</th><th style="text-align:start">${esc(L.descr)}</th><th>${esc(L.pts)}</th><th>${esc(L.res)}</th></tr></thead>
+   <tbody>${w.tasks.map((t,i)=>`<tr><td>${i+1}</td><td style="text-align:start;white-space:normal">${esc(t.text)}</td><td style="text-align:start;white-space:normal" class="small">${esc(t.descr)}</td><td>${+r.s?.[t.id]||0}/${+t.max||0}</td><td style="${res(t)===L.full?'color:var(--ok)':res(t)===L.none?'color:var(--red)':''}">${esc(res(t))}</td></tr>`).join('')}</tbody></table></div>
+   <div class="row" style="gap:18px;align-items:baseline"><span>${esc(L.total)}: <b>${totalOf(w,r)} ${esc(L.of)} ${maxOf(w)}</b> (${r0(p)}%)</span><span>${esc(L.mark)}: <span class="mk" style="font-size:34px">${markOf(p)}</span></span><span>${esc(L.lvl)}: <b>${esc(L.lv[lvIdx(p)])}</b></span></div>
+   ${['good','improve','rec'].map(k=>`<label class="f" style="margin-top:12px">${esc(L[k])}<textarea data-fb="${k}" style="min-height:70px">${esc(f[k])}</textarea></label>`).join('')}
+   ${r.c?`<p class="small muted" style="margin-top:10px">${esc(L.cmt)}: ${esc(r.c)}</p>`:''}
+   <p class="small muted">${f.src==='ai'?'Текст написан ИИ — проверьте перед печатью.':'Текст составлен по баллам автоматически. Можно отредактировать или попросить ИИ написать подробнее.'}</p>
+   <div class="row" style="margin-top:10px">${sample?`<button class="btn red" data-a="fb-ai" ${fbBusy?'disabled':''}>${f.src==='ai'?'Переписать с ИИ':'Написать подробнее с ИИ'}</button>`:''}<button class="btn pri" data-a="fb-dl">Скачать Word</button><button class="btn" data-a="fb-copy">Скопировать текст</button>${r.fb?'<button class="btn ghost" data-a="fb-reset">Сбросить к шаблону</button>':''}<span id="cpm" class="small muted"></span></div>`;
+}
+async function aiFb(w,sid){
+  const r=resOf(w,sid),s=studentsOf(w).find(x=>x.id===sid),lang=prefs.lang;
+  const lines=w.tasks.map((t,i)=>`${i+1}. ${t.text||'—'}${t.descr?' ('+t.descr+')':''}: ${+r.s?.[t.id]||0} из ${+t.max||0}${r.why?.[t.id]?' — '+r.why[t.id]:''}${r.exp?.[t.id]?.[1]?` (ответ ученика: ${r.exp[t.id][1]}; верно: ${r.exp[t.id][0]})`:''}`).join('\n');
+  const v=await sample.json(`Ты — доброжелательный и точный учитель в школе Казахстана. Составь обратную связь ученику по итогам работы для листа обратной связи, который получат ученик и родители. ${ctx(w)}
+Результаты по заданиям:\n${lines}\nИтого ${totalOf(w,r)} из ${maxOf(w)} (${r0(pctOf(w,r))}%), оценка ${markOf(pctOf(w,r))}.
+${r.c?'Комментарий учителя: '+r.c:''}
+Пиши ${lang==='kz'?'на казахском языке':'на русском языке'}, обращаясь к ученику на «ты», без имени и приветствий. Будь конкретным: называй задания и темы, не пиши общих фраз. Не придумывай фактов, которых нет в результатах. Каждое поле — 1–2 предложения.
+Верни только JSON: {"good":"что получилось","improve":"над чем поработать","rec":"рекомендации: что повторить и какое упражнение выполнить"}`,{modelTier:'complex'});
+  setRes(w,sid,x=>{x.fb={good:String(v?.good||''),improve:String(v?.improve||''),rec:String(v?.rec||''),src:'ai',lang}});
+}
+async function runFb(all){
+  const w=S.works[ui.work];if(!w||fbBusy)return;fbBusy=true;fbStop=false;
+  const list=all?fbStudents(w).filter(s=>!(resOf(w,s.id)?.fb?.src==='ai'&&(resOf(w,s.id).fb.lang||'ru')===prefs.lang)):[{id:ui.stu}];
+  let k=0;fbMsg=all?`Пишу листы: 0 из ${list.length}…`:'Пишу обратную связь…';render();
+  try{for(const s of list){if(fbStop)break;await aiFb(w,s.id);k++;fbMsg=all?`Пишу листы: ${k} из ${list.length}…`:'';if(ui.tab==='fb')schedRender()}fbMsg=all?(fbStop?`Остановлено: готово ${k} из ${list.length}.`:`Готово: ${k} листов.`):''}
+  catch(e){fbMsg=e?.code==='rate_limited'?`Лимит запросов: готово ${k} из ${list.length}. Подождите минуту и нажмите ещё раз — продолжу с оставшихся.`:e?.code==='not_granted'?'Доступ к ИИ не разрешён.':`Ошибка: ${e?.message||'не удалось'} (готово ${k}).`}
+  fbBusy=false;if(ui.tab==='fb')schedRender();
+}
+function fbText(w,sid){
+  const r=resOf(w,sid),s=studentsOf(w).find(x=>x.id===sid),L=LBL[prefs.lang],f=fbOf(w,r),p=pctOf(w,r);
+  return [`${L.title}`,`${workName(w)}, ${w.subject||''}, ${clsName(w.classId)}, ${fmtDate(w.date)}`,`${L.stu}: ${s?.name||''}`,
+    ...w.tasks.map((t,i)=>`${i+1}. ${t.text||''} — ${+r.s?.[t.id]||0}/${+t.max||0}`),
+    `${L.total}: ${totalOf(w,r)} ${L.of} ${maxOf(w)} (${r0(p)}%), ${L.mark}: ${markOf(p)}, ${L.lvl}: ${L.lv[lvIdx(p)]}`,
+    `${L.good}: ${f.good}`,`${L.improve}: ${f.improve}`,`${L.rec}: ${f.rec}`].join('\n');
+}
+async function buildDocx(w,sids){
+  if(!window.docx)await loadScript(DOCXJS);const D=window.docx,L=LBL[prefs.lang];
+  const P=(text,o={})=>new D.Paragraph({alignment:o.align,pageBreakBefore:o.br,spacing:{before:o.before??0,after:o.after??80},children:(Array.isArray(text)?text:[[text,o]]).map(([t,oo])=>new D.TextRun({text:String(t??''),bold:oo?.bold,size:oo?.size??24,color:oo?.color,font:oo?.font}))});
+  const CW=[600,3000,3300,1000,1600];const cell=(t,o={})=>new D.TableCell({width:o.w!=null?{size:CW[o.w],type:D.WidthType.DXA}:undefined,shading:o.head?{fill:'E8EDF8',type:D.ShadingType.CLEAR,color:'auto'}:undefined,margins:{top:60,bottom:60,left:90,right:90},children:[P(t,{size:o.size??21,bold:o.head,color:o.color,after:0,align:o.align})]});
+  const kids=[];
+  sids.forEach((sid,k)=>{
+    const r=resOf(w,sid),s=studentsOf(w).find(x=>x.id===sid),f=fbOf(w,r),p=pctOf(w,r);
+    const res=t=>{const v=+r.s?.[t.id]||0,m=+t.max||0;return v>=m&&m?L.full:v>0?L.part:L.none};
+    kids.push(P(L.title,{bold:true,size:32,align:D.AlignmentType.CENTER,br:k>0,after:60,color:'1F3D99'}));
+    kids.push(P(`${workName(w)} · ${w.subject||''} · ${L.cls}: ${clsName(w.classId)} · ${fmtDate(w.date)}`,{size:21,align:D.AlignmentType.CENTER,after:200,color:'555555'}));
+    if(prefs.school)kids.push(P(`${L.school}: ${prefs.school}`,{size:22}));
+    kids.push(P([[L.stu+': ',{}],[s?.name||'',{bold:true,size:28}]],{after:160}));
+    kids.push(new D.Table({width:{size:9500,type:D.WidthType.DXA},columnWidths:CW,layout:D.TableLayoutType.FIXED,rows:[
+      new D.TableRow({tableHeader:true,children:['№',L.task,L.descr,L.pts,L.res].map((h,j)=>cell(h,{head:true,w:j}))}),
+      ...w.tasks.map((t,i)=>new D.TableRow({children:[cell(i+1,{align:D.AlignmentType.CENTER,w:0}),cell(t.text,{w:1}),cell(t.descr,{size:19,w:2}),cell(`${+r.s?.[t.id]||0}/${+t.max||0}`,{align:D.AlignmentType.CENTER,w:3}),cell(res(t),{w:4,color:res(t)===L.full?'1F7A4D':res(t)===L.none?'D1242F':undefined})]}))]}));
+    kids.push(P([[`${L.total}: `,{}],[`${totalOf(w,r)} ${L.of} ${maxOf(w)} (${r0(p)}%)`,{bold:true}],[`    ${L.mark}: `,{}],[String(markOf(p)),{bold:true,size:32,color:'D1242F'}],[`    ${L.lvl}: `,{}],[L.lv[lvIdx(p)],{bold:true}]],{before:200,after:200}));
+    for(const key of['good','improve','rec']){kids.push(P(L[key],{bold:true,before:120,after:40,color:'1F3D99'}));kids.push(P(f[key]||'—',{after:80}))}
+    if(r.c){kids.push(P(L.cmt,{bold:true,before:120,after:40,color:'1F3D99'}));kids.push(P(r.c))}
+    kids.push(P(`${L.teacher}: ____________ ${prefs.teacher}        ${L.date}: ${fmtDate(todayStr())}`,{before:360,after:160}));
+    kids.push(P(`${L.parent}: ____________`,{}));
+  });
+  const doc=new D.Document({styles:{default:{document:{run:{font:'Times New Roman',size:24}}}},sections:[{properties:{page:{margin:{top:900,bottom:900,left:1100,right:900}}},children:kids}]});
+  return await D.Packer.toBlob(doc);
+}
+async function saveFile(name,data){
+  const dl=await C?.use?.('downloads').catch(()=>null);
+  if(dl){try{await dl.save({filename:name,data});return 'Файл сохранён'}catch(e){return e?.code==='declined'?'Скачивание отменено':e?.code==='host_unavailable'?'Это приложение не умеет сохранять файлы — откройте страницу в браузере':'Не удалось скачать'}}
+  if(!C?.use){const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return 'Файл сохранён'}
+  return 'Скачивание доступно, когда страница открыта в Claude';
+}
+const safeName=t=>String(t).replace(/[\\/:*?"<>|«»]/g,'').replace(/\s+/g,'_').slice(0,120);
+async function saveDocx(w,sids,name){
+  flash('Готовлю файл…');
+  let blob;try{blob=await buildDocx(w,sids)}catch(e){flash('Не удалось создать файл: '+(e.message||''));return}
+  flash(await saveFile(name,blob));
+}
+
+
+/* ---------- class analysis ---------- */
+function wstat(w){
+  const st=studentsOf(w),rs=st.map(s=>({s,r:resOf(w,s.id)})).filter(x=>isChecked(w,x.r)).map(x=>({...x,p:pctOf(w,x.r)}));
+  const n=rs.length,abs=st.filter(s=>resOf(w,s.id)?.abs).length,cnt=m=>rs.filter(x=>markOf(x.p)===m).length;
+  const lv=[0,1,2].map(i=>rs.filter(x=>lvIdx(x.p)===i));
+  const tasks=w.tasks.map((t,i)=>{const m=+t.max||0;return{i:i+1,t,a:n&&m?rs.reduce((a,x)=>a+(+x.r.s?.[t.id]||0),0)/(n*m)*100:0}});
+  return{w,st,rs,n,abs,miss:st.length-n-abs,lv,cnt,usp:n?(n-cnt(2))/n*100:0,kach:n?(cnt(4)+cnt(5))/n*100:0,avg:n?rs.reduce((a,x)=>a+x.p,0)/n:0,tasks};
+}
+function anSel(){
+  const cs=Object.values(S.classes);if(!cs.length)return null;
+  if(!S.classes[ui.sumCls])ui.sumCls=cs[0].id;
+  const all=Object.values(S.works).filter(w=>w.classId===ui.sumCls&&String(w.q)===String(ui.sumQ)&&w.type!=='nb');
+  const subs=[...new Set(all.map(w=>w.subject||''))];if(!subs.includes(ui.sumSubj))ui.sumSubj=subs[0]??'';
+  const ws=all.filter(w=>(w.subject||'')===ui.sumSubj).sort((a,b)=>(a.type==='soch')-(b.type==='soch')||(a.date||'').localeCompare(b.date||''));
+  return{cs,subs,ws,c:S.classes[ui.sumCls]};
+}
+let anBusy=false,anErr='';
+const anKey=()=>`${ui.sumQ}|${ui.sumSubj}`;
+function viewAn(){
+  const sel=anSel();if(!sel)return emptyState();
+  const{cs,subs,ws,c}=sel;
+  const tools=`<div class="tools"><label class="f">Класс<select id="sCls">${cs.map(k=>`<option value="${esc(k.id)}" ${k.id===ui.sumCls?'selected':''}>${esc(k.name)}</option>`).join('')}</select></label>
+   <label class="f" style="flex:0 1 140px">Четверть<select id="sQ">${[1,2,3,4].map(q=>`<option ${String(q)===String(ui.sumQ)?'selected':''}>${q}</option>`).join('')}</select></label>
+   <label class="f">Предмет<select id="sSubj">${subs.map(x=>`<option value="${esc(x)}" ${x===ui.sumSubj?'selected':''}>${esc(x||'без предмета')}</option>`).join('')||'<option>нет СОР и СОЧ</option>'}</select></label></div>`;
+  if(!ws.length)return tools+`<div class="paper ed"><p>За эту четверть по классу нет СОР и СОЧ.</p><button class="btn pri" data-a="new-work">Новая работа</button></div>`;
+  const ss=ws.map(wstat),pc=v=>r0(v)+'%';
+  const head=`<h2 style="font-size:clamp(26px,3.4vw,36px);margin:4px 0">Анализ СОР и СОЧ · ${esc(c.name)} · ${esc(ui.sumSubj||'')} · ${esc(ui.sumQ)} четверть</h2>
+   <p class="muted small" style="margin-top:4px">Уровни: высокий 85–100%, средний 40–84%, низкий 0–39%. Успеваемость — доля «3», «4», «5»; качество — доля «4» и «5».</p>`;
+  const sum=`<div class="tw scroll" style="margin:14px 0"><table class="stack"><thead><tr><th>Работа</th><th>Макс.</th><th>Писали</th><th>Высокий</th><th>Средний</th><th>Низкий</th><th>Ср. %</th><th>Успев.</th><th>Качество</th></tr></thead>
+   <tbody>${ss.map(x=>`<tr><td><span class="chip ${x.w.type}">${TYPES[x.w.type]}</span> ${esc(x.w.title)}</td><td>${maxOf(x.w)}</td><td>${x.n}/${x.st.length}</td><td>${x.lv[2].length}</td><td>${x.lv[1].length}</td><td style="color:var(--red)">${x.lv[0].length}</td><td>${pc(x.avg)}</td><td>${pc(x.usp)}</td><td><b>${pc(x.kach)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const bars=`<section class="paper wsec"><h3>Распределение по уровням</h3><div class="lg"><span><b style="background:var(--ok)"></b>высокий</span><span><b style="background:var(--blue2)"></b>средний</span><span><b style="background:var(--red)"></b>низкий</span></div>
+   ${ss.map(x=>`<div class="hb" style="grid-template-columns:minmax(0,14em) minmax(0,1fr) 7em"><span>${esc(x.w.title)}</span><div class="stk">${[2,1,0].map(i=>`<i class="${'lmh'[i]}" style="width:${x.n?x.lv[i].length/x.n*100:0}%" title="${x.lv[i].length}"></i>`).join('')}</div><span class="small">${x.lv[2].length} / ${x.lv[1].length} / ${x.lv[0].length}</span></div>`).join('')}</section>`;
+  const st=c.students;
+  const heat=`<section class="paper wsec"><h3>Результаты учеников по работам, %</h3><div class="tw scroll"><table class="heat"><thead><tr><th>Ученик</th>${ss.map((x,i)=>`<th title="${esc(x.w.title)}">${x.w.type==='soch'?'СОЧ':'СОР '+(ss.filter(y=>y.w.type==='sor').indexOf(x)+1)}</th>`).join('')}<th>Динамика</th></tr></thead>
+   <tbody>${st.map(s=>{const vals=ss.map(x=>{const r=resOf(x.w,s.id);return r?.abs?'н':isChecked(x.w,r)?pctOf(x.w,r):null});const nums=vals.filter(v=>typeof v==='number');const d=nums.length>1?nums[nums.length-1]-nums[0]:null;
+     return `<tr><td>${esc(s.name)}</td>${vals.map(v=>typeof v==='number'?`<td class="l${lvIdx(v)}">${r0(v)}</td>`:`<td class="muted">${v==='н'?'н':'—'}</td>`).join('')}<td style="${d==null?'':d>=0?'color:var(--ok)':'color:var(--red)'}">${d==null?'':(d>0?'+':'')+r0(d)}</td></tr>`}).join('')}</tbody></table></div></section>`;
+  const risk=st.map(s=>({s,low:ss.filter(x=>{const r=resOf(x.w,s.id);return isChecked(x.w,r)&&pctOf(x.w,r)<40}).map(x=>x.w.title),miss:ss.filter(x=>{const r=resOf(x.w,s.id);return !isChecked(x.w,r)}).map(x=>x.w.title)})).filter(x=>x.low.length||x.miss.length);
+  const riskH=`<section class="paper wsec"><h3>Требуют внимания</h3>${risk.length?risk.map(x=>`<p class="names"><b>${esc(x.s.name)}</b>${x.low.length?` — низкий уровень: ${esc(x.low.join('; '))}`:''}${x.miss.length?` <span class="muted">— не писал(а) / не проверено: ${esc(x.miss.join('; '))}</span>`:''}</p>`).join(''):'<p class="muted">Низких результатов и пропусков нет.</p>'}</section>`;
+  const per=ss.map(x=>{const a=x.w.an||{};return `<section class="paper wsec"><h3><span class="chip ${x.w.type}">${TYPES[x.w.type]}</span> ${esc(x.w.title)} <span class="muted small">· ${fmtDate(x.w.date)}</span></h3>
+    <div class="cols"><div><h3 style="font-size:16px">Уровни учебных достижений</h3>${['Высокий','Средний','Низкий'].map((l,i)=>`<p class="names"><b>${l} (${x.lv[2-i].length}):</b> ${esc(x.lv[2-i].map(y=>y.s.name).join(', ')||'—')}</p>`).join('')}${x.abs?`<p class="names muted">Отсутствовали: ${x.abs}</p>`:''}</div>
+    <div><h3 style="font-size:16px">Выполнение заданий</h3>${x.tasks.map(t=>`<div class="hb"><span>${t.i}. ${esc(t.t.text||'')}</span><s><i class="${t.a<50?'r':''}" style="width:${t.a}%"></i></s><span>${r0(t.a)}%</span></div>`).join('')}</div></div>
+    ${[['diff','Перечень затруднений'],['causes','Причины затруднений'],['plan','Коррекционная работа']].map(([k,l])=>`<label class="f" style="margin-top:10px">${l}<textarea data-an="${esc(x.w.id)}" data-k="${k}" style="min-height:64px" placeholder="${k==='diff'?'Задания и темы, вызвавшие затруднения':k==='causes'?'Почему возникли затруднения':'Что будет сделано: повторение, индивидуальная работа, задания'}">${esc(a[k]||'')}</textarea></label>`).join('')}</section>`}).join('');
+  const concl=`<section class="paper wsec"><h3>Общий вывод</h3><textarea id="anConcl" style="min-height:90px" placeholder="Общий вывод по итогам четверти">${esc(c.an?.[anKey()]||'')}</textarea></section>`;
+  const act=`<div class="paper ed" style="padding:14px 18px;margin-top:16px"><div class="row">${sample?`<button class="btn red" data-a="an-ai" ${anBusy?'disabled':''}>${anBusy?'<span class="spin"></span>Анализирую результаты…':'Написать выводы с ИИ'}</button>`:''}<button class="btn pri" data-a="an-dl">Скачать анализ (Word)</button><button class="btn" data-a="an-copy">Скопировать текст</button><span id="cpm" class="small muted"></span></div>
+   ${anErr?`<div class="note">${esc(anErr)}</div>`:''}<p class="small muted" style="margin-bottom:0">ИИ заполнит затруднения, причины, коррекционную работу и общий вывод по данным таблиц. Всё можно отредактировать.</p></div>`;
+  return tools+head+sum+act+bars+heat+riskH+per+concl;
+}
+async function runAn(){
+  const sel=anSel();if(!sel||anBusy)return;const ss=sel.ws.map(wstat);anBusy=true;anErr='';render();
+  try{
+    const data=ss.map(x=>`### ${TYPES[x.w.type]} «${x.w.title}» (id ${x.w.id}), макс. ${maxOf(x.w)} б.; писали ${x.n} из ${x.st.length}; высокий ${x.lv[2].length}, средний ${x.lv[1].length}, низкий ${x.lv[0].length}; средний ${r0(x.avg)}%, качество ${r0(x.kach)}%.
+Задания (средний % выполнения по классу):\n${x.tasks.map(t=>`${t.i}. ${t.t.text||'—'}${t.t.descr?' — дескриптор: '+t.t.descr:''}: ${r0(t.a)}%`).join('\n')}
+Типичные ошибки учеников: ${[...new Set(x.rs.flatMap(y=>Object.values(y.r.why||{})).filter(Boolean))].slice(0,25).join(' | ')||'нет данных'}`).join('\n\n');
+    const v=await sample.json(`Ты — опытный учитель и методист в школе Казахстана. Составь анализ результатов суммативного оценивания (СОР и СОЧ) для отчёта завучу. Класс ${sel.c.name}, предмет ${ui.sumSubj||'—'}, ${ui.sumQ} четверть.
+Данные:\n${data}
+Для каждой работы: перечень затруднений (конкретные задания и темы, где выполнение ниже ~60%), вероятные причины (методические, а не общие слова), запланированная коррекционная работа (конкретные действия: повторение тем, индивидуальная работа, виды заданий, сроки). Затем общий вывод по четверти: динамика, сильные стороны класса, проблемы, что делать дальше. Пиши ${prefs.lang==='kz'?'на казахском языке':'на русском языке'}, официально-деловым стилем, кратко (2–4 предложения в каждом поле), без выдуманных цифр — только из данных.
+Верни только JSON: {"works":[{"id":"id работы","diff":"","causes":"","plan":""}],"concl":""}`,{modelTier:'complex'});
+    for(const x of v?.works||[]){const w=S.works[x.id];if(!w)continue;w.an={diff:String(x.diff||''),causes:String(x.causes||''),plan:String(x.plan||'')};put('works',w)}
+    if(v?.concl){const c=sel.c;c.an={...(c.an||{}),[anKey()]:String(v.concl)};put('classes',c)}
+  }catch(e){anErr=e?.code==='rate_limited'?'Слишком много запросов — подождите минуту.':e?.code==='not_granted'?'Доступ к ИИ не разрешён.':(e?.message||'Не удалось составить анализ.')}
+  anBusy=false;if(ui.tab==='an')schedRender();
+}
+function anText(){
+  const sel=anSel();if(!sel)return'';const ss=sel.ws.map(wstat);
+  return [`Анализ результатов СОР и СОЧ`,`Класс: ${sel.c.name}; предмет: ${ui.sumSubj}; четверть: ${ui.sumQ}${prefs.teacher?'; учитель: '+prefs.teacher:''}`,'',
+   ...ss.flatMap(x=>[`${workName(x.w)} (${fmtDate(x.w.date)}), макс. балл ${maxOf(x.w)}`,`Всего учащихся: ${x.st.length}, выполняли: ${x.n}`,
+    `Высокий (85–100%): ${x.lv[2].length} — ${x.lv[2].map(y=>y.s.name).join(', ')||'—'}`,`Средний (40–84%): ${x.lv[1].length} — ${x.lv[1].map(y=>y.s.name).join(', ')||'—'}`,`Низкий (0–39%): ${x.lv[0].length} — ${x.lv[0].map(y=>y.s.name).join(', ')||'—'}`,
+    `Успеваемость: ${r0(x.usp)}%, качество: ${r0(x.kach)}%, средний процент: ${r0(x.avg)}%`,
+    `Выполнение заданий: ${x.tasks.map(t=>`${t.i}) ${r0(t.a)}%`).join('; ')}`,
+    `Перечень затруднений: ${x.w.an?.diff||''}`,`Причины: ${x.w.an?.causes||''}`,`Коррекционная работа: ${x.w.an?.plan||''}`,'']),
+   `Общий вывод: ${sel.c.an?.[anKey()]||''}`].join('\n');
+}
+async function anDocx(){
+  const sel=anSel();if(!sel)return;const ss=sel.ws.map(wstat);
+  if(!window.docx)await loadScript(DOCXJS);const D=window.docx;
+  const P=(text,o={})=>new D.Paragraph({alignment:o.align,spacing:{before:o.before??0,after:o.after??80},children:(Array.isArray(text)?text:[[text,o]]).map(([t,oo])=>new D.TextRun({text:String(t??''),bold:oo?.bold,size:oo?.size??24,color:oo?.color}))});
+  const tbl=(cw,rows)=>new D.Table({width:{size:cw.reduce((a,b)=>a+b,0),type:D.WidthType.DXA},columnWidths:cw,layout:D.TableLayoutType.FIXED,rows:rows.map((r,ri)=>new D.TableRow({tableHeader:ri===0,children:r.map((t,j)=>new D.TableCell({width:{size:cw[j],type:D.WidthType.DXA},shading:ri===0?{fill:'E8EDF8',type:D.ShadingType.CLEAR,color:'auto'}:undefined,margins:{top:50,bottom:50,left:80,right:80},children:[P(t,{size:20,bold:ri===0,after:0})]}))}))});
+  const H=t=>P(t,{bold:true,size:26,before:240,after:100,color:'1F3D99'});
+  const kids=[P('Анализ результатов суммативного оценивания за раздел и четверть',{bold:true,size:30,align:D.AlignmentType.CENTER,after:120,color:'1F3D99'}),
+    P(`${prefs.school?'Школа: '+prefs.school+' · ':''}Класс: ${sel.c.name} · Предмет: ${ui.sumSubj} · ${ui.sumQ} четверть${prefs.teacher?' · Учитель: '+prefs.teacher:''}`,{align:D.AlignmentType.CENTER,size:22,after:200}),
+    H('Сводные результаты'),
+    tbl([2500,700,850,900,900,850,850,1050,1100],[['Работа','Макс.','Писали','Высок.','Средн.','Низк.','Ср. %','Успев. %','Кач. %'],...ss.map(x=>[workName(x.w),maxOf(x.w),`${x.n}/${x.st.length}`,x.lv[2].length,x.lv[1].length,x.lv[0].length,r0(x.avg),r0(x.usp),r0(x.kach)])])];
+  for(const x of ss){
+    kids.push(H(`${workName(x.w)} (${fmtDate(x.w.date)})`));
+    kids.push(P(`Максимальный балл: ${maxOf(x.w)}. Всего учащихся: ${x.st.length}, выполняли: ${x.n}${x.abs?', отсутствовали: '+x.abs:''}.`));
+    kids.push(tbl([2000,1100,6000],[['Уровень','Кол-во, %','Учащиеся'],...['Высокий (85–100%)','Средний (40–84%)','Низкий (0–39%)'].map((l,i)=>[l,`${x.lv[2-i].length} (${x.n?r0(x.lv[2-i].length/x.n*100):0}%)`,x.lv[2-i].map(y=>y.s.name).join(', ')||'—'])]));
+    kids.push(P('Выполнение заданий:',{bold:true,before:120}));
+    kids.push(tbl([600,6800,1700],[['№','Задание / критерий','Выполнение, %'],...x.tasks.map(t=>[t.i,t.t.text||'',r0(t.a)])]));
+    for(const[k,l]of[['diff','Перечень затруднений'],['causes','Причины затруднений'],['plan','Запланированная коррекционная работа']]){kids.push(P(l+':',{bold:true,before:120,after:40}));kids.push(P(x.w.an?.[k]||'____________________________________________'))}
+  }
+  kids.push(H('Общий вывод'));kids.push(P(sel.c.an?.[anKey()]||'____________________________________________'));
+  kids.push(P(`Учитель: ____________ ${prefs.teacher}        Дата: ${fmtDate(todayStr())}`,{before:360}));
+  const doc=new D.Document({styles:{default:{document:{run:{font:'Times New Roman',size:24}}}},sections:[{properties:{page:{margin:{top:900,bottom:900,left:1000,right:800}}},children:kids}]});
+  return await D.Packer.toBlob(doc);
+}
+
+/* ---------- demo ---------- */
+function demo(){
+  const names=['Абдуллаева Аружан','Ахметов Нурсултан','Байжанова Дана','Ермеков Алихан','Иванова Полина','Касымов Тимур','Ли Виктория','Мухамеджан Айсулу','Нурланов Ерасыл','Петров Артём','Сагинтаева Амина','Жумабек Мирас'];
+  const c={id:nid(),name:'7 «А»',students:names.map(n=>({id:nid(),name:n}))};put('classes',c);
+  const mk=(type,title,date,tasks,key)=>({id:nid(),type,classId:c.id,subject:'Математика',title,date,q:'2',tasks:tasks.map(([t,d,m])=>({id:nid(),text:t,descr:d,max:m})),key,res:{}});
+  const sor=mk('sor','СОР №1 «Обыкновенные дроби»','2026-11-20',[['Сравнивает дроби','Обучающийся сравнивает дроби с разными знаменателями',2],['Складывает и вычитает дроби','Приводит к общему знаменателю; выполняет действие',3],['Решает текстовую задачу','Составляет выражение; вычисляет; записывает ответ',4],['Находит часть от числа','Применяет правило нахождения части',2]],'1) 3/5 > 4/7  2) 11/12  3) 18 км  4) 24');
+  const soch=mk('soch','СОЧ за 2 четверть','2026-12-17',[['Вычисления с дробями','Выполняет действия с дробями',4],['Уравнение','Решает линейное уравнение',3],['Задача на движение','Составляет и решает задачу',5],['Проценты','Находит процент от числа',3]],'');
+  const nb=mk('nb','Проверка рабочих тетрадей','2026-12-05',NB_TPL.map(x=>x),'');
+  [sor,soch,nb].forEach((w,wi)=>c.students.forEach((s,i)=>{if(i===10&&wi===0){w.res[s.id]={s:{},abs:true};return}if(i>=9&&wi===1)return;
+    const sc={};w.tasks.forEach((t,j)=>{const m=+t.max,k=(i*5+j*3+wi)%7;sc[t.id]=Math.max(0,m-(k===0?Math.ceil(m/2):k<3?1:0)-(i===3||i===7?Math.floor(m/2):0))});w.res[s.id]={s:sc,c:''}}));
+  [sor,soch,nb].forEach(w=>put('works',w));
+  ui.work=sor.id;ui.tab='check';ui.stu=null;ui.sumCls=c.id;ui.sumQ='2';render();
+}
+
+/* ---------- events ---------- */
+function flash(t){const m=$('#cpm');if(m){m.textContent=t;setTimeout(()=>{if(m)m.textContent=''},2500)}}
+async function copy(t){try{await navigator.clipboard.writeText(t);flash('Скопировано')}catch(e){flash('Не удалось скопировать')}}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tab=b.dataset.t;ui.confirmDel=false;render();window.scrollTo(0,0)});
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
+  const w=S.works[ui.work];
+  if(a==='migrate')doMigrate();
+  else if(a==='an-ai')runAn();
+  else if(a==='bk-save'){flash(await saveFile(`Қызыл_қалам_копия_${todayStr()}.json`,JSON.stringify({app:'kyzyl-kalam',v:1,saved:todayStr(),classes:S.classes,works:S.works})))}
+  else if(a==='an-copy')copy(anText());
+  else if(a==='an-dl'){flash('Готовлю файл…');let blob;try{blob=await anDocx()}catch(err){flash('Не удалось создать файл');return}
+    flash(await saveFile(`Анализ_СОР_СОЧ_${safeName(clsName(ui.sumCls))}_${safeName(ui.sumSubj)}_${ui.sumQ}четв.docx`,blob))}
+  else if(a==='go-fb'){ui.tab='fb';render();window.scrollTo(0,0)}
+  else if(a==='fbstu'){ui.stu=id;const sh=$('#fbSheet');if(sh)sh.innerHTML=fbSheetHTML(w);document.querySelectorAll('#fbRoster button').forEach(x=>x.setAttribute('aria-current',x.dataset.id===id));if(innerWidth<820)sh?.scrollIntoView({block:'start'})}
+  else if(a==='fb-ai')runFb(false);else if(a==='fb-all')runFb(true);else if(a==='fb-stop'){fbStop=true;fbMsg='Останавливаю…';render()}
+  else if(a==='fb-reset'){setRes(w,ui.stu,r=>{delete r.fb});render()}
+  else if(a==='fb-copy')copy(fbText(w,ui.stu));
+  else if(a==='fb-dl'){const s=studentsOf(w).find(x=>x.id===ui.stu);saveDocx(w,[ui.stu],`ОС_${safeName(s?.name||'')}_${safeName(w.title)}.docx`)}
+  else if(a==='fb-dl-all'){saveDocx(w,fbStudents(w).map(s=>s.id),`ОС_${safeName(clsName(w.classId))}_${safeName(w.title)}.docx`)}
+  else if(a==='go-keys'){ui.tab='keys';render();window.scrollTo(0,0)}
+  else if(a==='kd-run')runKey();
+  else if(a==='kd-apply')applyKey();
+  else if(a==='kd-cancel'){kd.draft=null;render()}
+  else if(a==='kd-clear'){resetKd();render()}
+  else if(a==='kd-plain'){w.key=((w.key||'')+'\n'+kd.text).trim();w.keyFile=kd.files.join(', ');put('works',w);resetKd();render()}
+  else if(a==='go-classes'){ui.tab='classes';ui.cls='new';render()}
+  else if(a==='demo')demo();
+  else if(a==='new-work'){if(!Object.keys(S.classes).length){ui.tab='classes';ui.cls='new';render();return}ui.edit=blankWork();ui.tab='works';ui.confirmDel=false;render();window.scrollTo(0,0)}
+  else if(a==='edit-work'){ui.edit=structuredClone(S.works[id]);delete ui.edit.res;ui.tab='works';ui.confirmDel=false;render();window.scrollTo(0,0)}
+  else if(a==='open'){ui.work=id;ui.stu=null;ui.tab='check';render();window.scrollTo(0,0)}
+  else if(a==='stu'){ui.stu=id;aiErr='';renderSheet();document.querySelectorAll('#roster button').forEach(x=>x.setAttribute('aria-current',x.dataset.id===id));if(innerWidth<820)$('#sheet').scrollIntoView({block:'start'})}
+  else if(a==='pt'){setRes(w,ui.stu,r=>{const v=+b.dataset.v;r.s=r.s||{};r.s[b.dataset.t]=r.s[b.dataset.t]===v?undefined:v;if(r.s[b.dataset.t]===undefined)delete r.s[b.dataset.t]});afterScore(w)}
+  else if(a==='clear'){setRes(w,ui.stu,r=>{r.s={};r.sug={};r.why={};r.exp={};r.conf={};r.unr=''});afterScore(w)}
+  else if(a==='prev'||a==='next'){const st=studentsOf(w),i=st.findIndex(s=>s.id===ui.stu)+(a==='next'?1:-1);if(st[i]){ui.stu=st[i].id;aiErr='';renderSheet();$('#roster').innerHTML=rosterHTML(w);$('#sheet').scrollIntoView({block:'start'})}}
+  else if(a==='rmph'){const k=w.id+':'+ui.stu;const p=photos[k]||[];URL.revokeObjectURL(p[+b.dataset.k]?.url);p.splice(+b.dataset.k,1);renderSheet()}
+  else if(a==='ai')runAI('photo');else if(a==='ai-text')runAI('text');else if(a==='ai-cmt')runAI('cmt');
+  else if(a==='copy-an')copy(analysisText(w));else if(a==='copy-res')copy(resultsTSV(w));
+  else if(a==='copy-sum')copy(sumTable('\t'));
+  else if(a==='csv'){flash(await saveFile(`итоги_${safeName(clsName(ui.sumCls))}_${ui.sumQ}четв.csv`,'\ufeff'+sumTable(';')))}
+  /* editor */
+  else if(a==='etype'){ui.edit.type=b.dataset.v;if(b.dataset.v==='nb'&&!ui.edit.tasks.some(t=>t.text))ui.edit.tasks=NB_TPL.map(([t,d,m])=>({id:nid(),text:t,descr:d,max:m}));render()}
+  else if(a==='addtask'){ui.edit.tasks.push({id:nid(),text:'',descr:'',max:1});render();const ins=document.querySelectorAll('[data-f=text]');ins[ins.length-1]?.focus()}
+  else if(a==='rmtask'){ui.edit.tasks=ui.edit.tasks.filter(t=>t.id!==id);render()}
+  else if(a==='cancel'){ui.edit=null;render()}
+  else if(a==='savework'){const e2=ui.edit;const m=$('#edmsg');
+    if(!e2.classId||!S.classes[e2.classId]){m.textContent='Выберите класс (или создайте его во вкладке «Классы»).';return}
+    if(!e2.tasks.length||!maxOf(e2)){m.textContent='Добавьте хотя бы одно задание с баллом больше 0.';return}
+    if(!e2.title.trim())e2.title=e2.type==='nb'?'Проверка тетрадей':TYPES[e2.type]+' '+fmtDate(e2.date);
+    const old=S.works[e2.id];const nw={...e2,res:old?.res||{}};put('works',nw);ui.work=nw.id;ui.edit=null;ui.tab='check';ui.stu=null;render();window.scrollTo(0,0)}
+  else if(a==='delwork'){if(!ui.confirmDel){ui.confirmDel=true;render();return}del('works',ui.edit.id);ui.edit=null;ui.confirmDel=false;render()}
+  /* classes */
+  else if(a==='cls'){ui.cls=id;ui.confirmDel=false;render()}
+  else if(a==='sortcls'){const t=$('#clist');t.value=t.value.split('\n').map(s=>s.trim()).filter(Boolean).sort((x,y)=>x.localeCompare(y,'ru')).join('\n')}
+  else if(a==='savecls'){const name=$('#cname').value.trim(),lines=$('#clist').value.split('\n').map(s=>s.replace(/^\s*\d+[.)]?\s*/,'').replace(/\t.*$/,'').trim()).filter(Boolean);
+    if(!name){$('#clmsg').textContent='Введите название класса.';return}
+    const old=S.classes[ui.cls],pool=[...(old?.students||[])];
+    const students=lines.map(n=>{const k=pool.findIndex(s=>s.name===n);return k>=0?pool.splice(k,1)[0]:{id:nid(),name:n}});
+    const c={id:old?.id||nid(),name,students};put('classes',c);ui.cls=c.id;render();$('#clmsg').textContent=`Сохранено: ${students.length} уч.`}
+  else if(a==='delcls'){if(!ui.confirmDel){ui.confirmDel=true;render();return}del('classes',ui.cls);ui.cls=null;ui.confirmDel=false;render()}
+});
+function afterScore(w){renderSheet();const ro=$('#roster');if(ro)ro.innerHTML=rosterHTML(w);const st=$('#stats');if(st)st.innerHTML=statsHTML(w)}
+app.addEventListener('change',async e=>{
+  const t=e.target,w=S.works[ui.work];
+  if(t.id==='selWork'){ui.work=t.value;ui.stu=null;aiErr='';resetKd();render()}
+  else if(t.id==='kf'){kd.err='';kd.step='';const fs=[...t.files];kd.busy=true;kd.step='Открываю файл…';render();try{await readKeyFiles(fs)}catch(err){kd.err=err.message||'Не удалось открыть файл.'}kd.busy=false;render()}
+  else if(t.id==='kdrep'){kd.replace=t.checked}
+  else if(t.id==='bk'){try{const d=JSON.parse(await t.files[0].text());if(d?.app!=='kyzyl-kalam'||typeof d.classes!=='object'||typeof d.works!=='object')throw 0;
+    let n=0;for(const k of['classes','works'])for(const[id,o]of Object.entries(d[k]||{}))if(o&&typeof o==='object'&&o.id===id){put(k,o);n++}
+    render();flash(`Загружено: ${Object.keys(d.classes).length} кл., ${Object.keys(d.works).length} работ`)}catch(err){flash('Это не файл резервной копии «Қызыл қалам»')}}
+  else if(t.id==='fbLang'){prefs.lang=t.value;savePrefs();render()}
+  else if(t.id==='fbTeacher'){prefs.teacher=t.value;savePrefs()}
+  else if(t.dataset.ans){const k=w.tasks.find(x=>x.id===t.dataset.ans);if(k){k.ans=t.value;put('works',w)}}
+  else if(t.id==='gkey'){w.key=t.value;put('works',w)}
+  else if(t.id==='strict'){w.strict=t.value;put('works',w)}
+  else if(t.id==='abs'){setRes(w,ui.stu,r=>{r.abs=t.checked});afterScore(w)}
+  else if(t.dataset.pt){const m=+w.tasks.find(x=>x.id===t.dataset.pt)?.max||0;setRes(w,ui.stu,r=>{if(t.value==='')delete r.s[t.dataset.pt];else r.s[t.dataset.pt]=Math.max(0,Math.min(m,+t.value))});afterScore(w)}
+  else if(t.id==='ph'){const k=w.id+':'+ui.stu,boost=$('#enh')?.checked;photos[k]=photos[k]||[];aiErr='';
+    for(const f of t.files){try{const blob=await enhance(f,boost);photos[k].push({blob,url:URL.createObjectURL(blob)})}catch(err){aiErr='Не удалось открыть фото. Сохраните его как JPEG или PNG.'}}
+    renderSheet()}
+  else if(t.id==='sCls'){ui.sumCls=t.value;render()}else if(t.id==='sQ'){ui.sumQ=t.value;render()}else if(t.id==='sSubj'){ui.sumSubj=t.value;render()}
+  else if(t.dataset.e&&ui.edit){ui.edit[t.dataset.e]=t.value}
+});
+let ct;
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='cmt'||t.id==='trs'){const w=S.works[ui.work],sid=ui.stu,v=t.value,f=t.id==='cmt'?'c':'tr';clearTimeout(ct);ct=setTimeout(()=>setRes(w,sid,r=>{r[f]=v}),500)}
+  else if(t.dataset.an){const w=S.works[t.dataset.an],k=t.dataset.k,v=t.value;if(w){clearTimeout(ct);ct=setTimeout(()=>{w.an={...(w.an||{}),[k]:v};put('works',w)},500)}}
+  else if(t.id==='anConcl'){const c=S.classes[ui.sumCls],v=t.value;if(c){clearTimeout(ct);ct=setTimeout(()=>{c.an={...(c.an||{}),[anKey()]:v};put('classes',c)},500)}}
+  else if(t.dataset.fb){const w=S.works[ui.work],sid=ui.stu,k=t.dataset.fb,v=t.value;clearTimeout(ct);ct=setTimeout(()=>{setRes(w,sid,r=>{const b={...fbOf(w,r)};b[k]=v;if(b.src!=='ai')b.src='edit';b.lang=prefs.lang;r.fb=b});const ro=$('#fbRoster');if(ro)ro.innerHTML=fbRosterHTML(w)},500)}
+  else if(t.dataset.kd!=null&&kd.draft){const x=kd.draft.tasks[+t.dataset.kd];if(x)x[t.dataset.f]=t.dataset.f==='max'?Math.max(0,+t.value||0):t.value}
+  else if(t.dataset.e&&ui.edit)ui.edit[t.dataset.e]=t.value;
+  else if(t.dataset.task&&ui.edit){const k=ui.edit.tasks.find(x=>x.id===t.dataset.task);if(k)k[t.dataset.f]=t.dataset.f==='max'?Math.max(0,+t.value||0):t.value}
+});
+
+/* ---------- boot ---------- */
+const start=d=>{if(d&&d.tab)ui={...ui,...d};render();initDb()};
+C?.hot?.snapshot?.(()=>ui);
+window.kkReady.then(()=>{const d=window.kkData;if(d&&d.classes)S={classes:d.classes||{},works:d.works||{}};start({})});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
